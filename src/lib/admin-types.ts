@@ -5,7 +5,7 @@
  * en el navegador) y las consultas del servidor. Si importara supabase-admin, el
  * componente cliente arrastraria la service_role key al bundle.
  *
- * Los valores de cada union son exactamente los enums de supabase/schema.sql.
+ * Los valores de cada union son exactamente los enums del esquema de Supabase.
  */
 
 export type ProjectStatus = 'in_progress' | 'active' | 'paused' | 'finished';

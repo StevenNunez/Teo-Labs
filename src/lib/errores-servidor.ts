@@ -5,7 +5,7 @@ import { correoConfigurado, enviarCorreo, escapar, teoLabsDegradado } from '@/li
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
 /**
- * El registro de errores (migracion supabase/0002_errores_y_frenos.sql).
+ * El registro de errores (tablas errores y frenos en Supabase).
  *
  * Todo error que el sitio no supo resolver pasa por aca: queda en los registros
  * de Vercel (`console.error`), en la tabla `errores` agrupado por huella, y la

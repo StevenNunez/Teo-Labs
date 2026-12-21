@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { DEFAULT_STEPS } from '@/lib/admin-types';
 import { isAdminRequest, NO_AUTORIZADO } from '@/lib/admin-guard';
+import { borradorDeAviso, enviarAvisoDeProyecto, type ProyectoParaAviso } from '@/lib/avisos';
 
 /**
  * Escrituras del panel interno.
@@ -218,4 +219,66 @@ export async function updateStepStatus(input: unknown): Promise<ActionResult> {
   revalidatePath('/admin');
   revalidatePath(`/seguimiento/${projectId}`);
   return { ok: true, id: stepId };
+}
+
+/* ── Recordatorios a clientes ──────────────────────────────────────────── */
+
+const tipoRecordatorio = z.enum(['recordatorio_pago', 'recordatorio_mantencion', 'avance', 'libre']);
+
+async function proyectoParaAviso(id: string) {
+  const { data } = await supabaseAdmin!
+    .from('projects')
+    .select('id, name, progress, current_step, next_milestone, maintenance_until, amount_clp, payment, client:clients(id, name, contact_name, email)')
+    .eq('id', id)
+    .maybeSingle();
+  return data as unknown as ProyectoParaAviso | null;
+}
+
+/** El correo que propone el panel para ese tipo de recordatorio. */
+export async function borradorRecordatorio(
+  input: unknown
+): Promise<{ ok: true; para: string; asunto: string; mensaje: string; ultimo: string | null } | { ok: false; message: string }> {
+  if (!(await isAdminRequest())) return { ok: false, message: NO_AUTORIZADO };
+  if (!supabaseAdmin) return { ok: false, message: 'La base de datos no está configurada.' };
+  const d = z.object({ projectId: z.string().uuid(), tipo: tipoRecordatorio }).safeParse(input);
+  if (!d.success) return { ok: false, message: 'Datos inválidos.' };
+  const p = await proyectoParaAviso(d.data.projectId);
+  if (!p) return { ok: false, message: 'No encontré el proyecto.' };
+  const { data: ultimo } = await supabaseAdmin
+    .from('avisos')
+    .select('created_at, asunto')
+    .eq('project_id', p.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return {
+    ok: true,
+    para: p.client?.email ?? '',
+    ...borradorDeAviso(d.data.tipo, p),
+    ultimo: ultimo ? `${ultimo.asunto} (${new Date(ultimo.created_at).toLocaleDateString('es-CL')})` : null,
+  };
+}
+
+export async function enviarRecordatorio(input: unknown): Promise<ActionResult> {
+  if (!(await isAdminRequest())) return { ok: false, message: NO_AUTORIZADO };
+  if (!supabaseAdmin) return { ok: false, message: 'La base de datos no está configurada.' };
+  const d = z
+    .object({
+      projectId: z.string().uuid(),
+      tipo: tipoRecordatorio,
+      para: z.string().trim().email('Correo del cliente inválido'),
+      asunto: z.string().trim().min(3, 'Escribe un asunto'),
+      mensaje: z.string().trim().min(5, 'Escribe el mensaje'),
+    })
+    .safeParse(input);
+  if (!d.success) return { ok: false, message: firstIssue(d.error) };
+  const p = await proyectoParaAviso(d.data.projectId);
+  if (!p) return { ok: false, message: 'No encontré el proyecto.' };
+  try {
+    await enviarAvisoDeProyecto({ ...d.data, proyecto: p });
+  } catch (e) {
+    console.error('No salió el recordatorio:', e);
+    return { ok: false, message: (e as Error).message.includes('configurar') ? (e as Error).message : 'El servidor de correo no aceptó el envío.' };
+  }
+  return { ok: true, id: p.id };
 }

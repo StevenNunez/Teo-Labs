@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Search, ExternalLink, Calendar, Sparkles, TrendingUp, FolderOpen } from 'lucide-react';
+import { Search, ExternalLink, Calendar, Sparkles, TrendingUp, FolderOpen, FileText } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -27,6 +27,8 @@ import { generateStatusReport } from '@/ai/flows/generate-status-report';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import ProjectDialog from './project-dialog';
+import RecordatorioDialog from './recordatorio-dialog';
+import Link from 'next/link';
 import {
   PAYMENT_STATUS_LABELS,
   PROJECT_STATUS_LABELS,
@@ -126,7 +128,14 @@ export default function AdminDashboard({ projects, clients, stepsByProject, summ
             Gestión inteligente de clientes y proyectos Teo Labs.
           </p>
         </div>
-        <ProjectDialog clients={clients} />
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="rounded-xl h-11">
+            <Link href="/admin/presupuestos">
+              <FileText className="h-4 w-4 mr-2" /> Presupuestos
+            </Link>
+          </Button>
+          <ProjectDialog clients={clients} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -319,6 +328,7 @@ export default function AdminDashboard({ projects, clients, stepsByProject, summ
                             />
                             {isGenerating === project.id ? 'Redactando...' : 'Reporte IA'}
                           </Button>
+                          <RecordatorioDialog projectId={project.id} nombre={project.name} />
                           <ProjectDialog
                             clients={clients}
                             project={project}

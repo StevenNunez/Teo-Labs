@@ -18,7 +18,7 @@ const PROJECT_COLUMNS =
   'id, client_id, name, type, status, payment, progress, current_step, next_milestone, ' +
   'delivery_date, maintenance_until, amount_clp, prototype_url, notes, created_at, updated_at';
 
-/** Postgres/PostgREST cuando la tabla no existe: falta correr supabase/schema.sql. */
+/** Postgres/PostgREST cuando la tabla no existe: falta aplicar el esquema en Supabase. */
 function isMissingTable(message: string): boolean {
   return message.includes('schema cache') || message.includes('does not exist');
 }

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "avisos-vencimiento": {
+      "schedule": "0 9 * * *",
+      "timezone": "America/Santiago",
+      "path": "/api/avisos",
+      "requestMethod": "GET"
+    }
+  }
+}

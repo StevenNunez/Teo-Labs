@@ -64,6 +64,9 @@ se sirve: falla cerrado.
 | **Ruta de trabajo** | Cada proyecto nace con sus etapas (planificación y diseño, desarrollo de la interfaz, conexión con tus datos…). Moverlas es lo que el cliente ve avanzar. |
 | **Reporte con IA** | Genera el mensaje de avance para el cliente con el progreso, la etapa actual y el próximo hito, y lo abre en WhatsApp listo para enviar. |
 | **Ver como cliente** | Abre la página de seguimiento tal como la ve el cliente. |
+| **Avisar al cliente** | Correo al cliente del proyecto con texto propuesto según el tipo (recordatorio de pago, mantención por vencer, avance o mensaje libre), editable antes de enviar, con copia a `hola@teolabs.app` y registro de cada aviso. |
+| **Presupuestos** (`/admin/presupuestos`) | Presupuesto por ítems, con lo ya pagado y descuentos, IVA incluido o neto, vigencia, plazo, forma de pago y condiciones. PDF con la marca, envío por correo con el PDF adjunto o enlace para WhatsApp, y estado: borrador, enviado, aceptado o rechazado. Muestra cuándo el cliente lo abrió y cuándo lo aceptó. |
+| **Avisos de vencimiento** | Cada día a las 9:00 revisa las mantenciones y le escribe al cliente 30 y 7 días antes y el día que vence. Cada aviso sale una sola vez y Teo Labs recibe el resumen del día. Se puede apagar por proyecto. |
 
 ---
 
@@ -73,6 +76,12 @@ Un link privado por proyecto, sin cuenta ni contraseña: nombre del proyecto, po
 de avance, entrega estimada, la ruta de trabajo con cada etapa (pendiente, en curso,
 completada), el prototipo si ya existe y un botón para escribir observaciones por
 WhatsApp. No muestra montos, notas internas ni estado de pago.
+
+## Lo que ve el cliente en su presupuesto (`/presupuesto/<id>`)
+
+Un enlace privado que llega por correo o WhatsApp: el detalle de cada ítem con lo pagado
+y lo que falta, el saldo, las condiciones, el PDF para descargar y un botón para aceptarlo.
+Al aceptar, Teo Labs recibe el aviso por correo. Sin el enlace, la página no existe.
 
 ---
 
@@ -135,7 +144,9 @@ correo. Un deploy nuevo no se confunde con un error: la pantalla se recarga sola
 | IA | Genkit con Gemini (asesor de la portada y reportes de avance) |
 | Base de datos | PostgreSQL en Supabase, RLS en todas las tablas, funciones SQL para errores y frenos |
 | Formularios | React Hook Form + Zod, en el navegador y otra vez en el servidor |
-| Correo | Web3Forms (solicitudes de cotización) y SMTP de Zoho (avisos de errores) |
+| Correo | Web3Forms (solicitudes de cotización) y SMTP de Zoho (presupuestos, avisos a clientes y errores) |
+| Documentos | PDF del presupuesto armado en el servidor con pdf-lib |
+| Tareas programadas | Vercel Schedules (avisos diarios de vencimiento) |
 | Medición | Google Analytics 4 con consentimiento |
 | SEO | Metadata por página, `opengraph-image`, `sitemap`, `robots`, JSON-LD (`ProfessionalService`, `FAQPage`) y `llms.txt` |
 | Deploy | Vercel, dominio `teolabs.app` |
@@ -152,10 +163,9 @@ npm install
 cp .env.example .env   # Gemini, Supabase, clave del panel y correo
 ```
 
-**1. Base de datos.** En Supabase → SQL Editor, ejecutar enteros y en este orden:
-[`supabase/schema.sql`](supabase/schema.sql) (clientes, proyectos, etapas, solicitudes y
-RLS) y [`supabase/0002_errores_y_frenos.sql`](supabase/0002_errores_y_frenos.sql)
-(registro de errores y frenos de uso). Los dos se pueden volver a correr sin romper nada.
+**1. Base de datos.** Un proyecto de Supabase con las tablas de clientes, proyectos,
+etapas, solicitudes, registro de errores y frenos de uso, todas con RLS activo. El
+esquema se aplica desde el SQL Editor de Supabase y no se publica en este repositorio.
 
 **2. Arrancar.**
 
@@ -181,7 +191,10 @@ src/
 │   ├── demo/                  maquetas por rubro (noindex)
 │   ├── privacidad/ terminos/  legales
 │   ├── admin/                 panel: proyectos, acciones del servidor y diálogo de edición
+│   ├── admin/presupuestos/    presupuestos: lista, editor, PDF y vista previa
 │   ├── seguimiento/[id]/      página privada de avance para el cliente
+│   ├── presupuesto/[id]/      presupuesto del cliente: ver, descargar y aceptar
+│   ├── api/avisos/            tarea diaria de avisos de vencimiento
 │   ├── api/errores/           recibe los errores de pantalla
 │   ├── error.tsx not-found.tsx
 │   └── sitemap.ts robots.ts opengraph-image.tsx
@@ -195,7 +208,6 @@ src/
 ├── instrumentation.ts         errores del servidor al registro
 └── middleware.ts              clave de /admin
 
-supabase/                      esquema y migraciones SQL
 public/                        logos de clientes y llms.txt
 ```
 
@@ -218,6 +230,9 @@ Cada push a `main` publica una versión nueva. Variables en el proyecto de Verce
 - `/admin` con clave comparada en tiempo constante, verificada también en cada acción.
 - El seguimiento es público por diseño y se protege con un id UUID imposible de adivinar;
   no muestra datos comerciales.
+- El enlace del presupuesto lleva un token al azar; en la base se guarda solo su huella
+  (sha-256), y uno nuevo invalida el anterior.
+- La tarea diaria exige `CRON_SECRET` y solo escribe a clientes desde producción.
 - Frenos por IP en el asesor de IA y en el registro de errores.
 
 ---
