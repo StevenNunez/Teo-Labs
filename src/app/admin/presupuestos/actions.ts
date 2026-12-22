@@ -8,7 +8,6 @@ import { cargarPresupuesto, enlacePublico, huella, nuevoToken } from '@/lib/pres
 import { pdfDePresupuesto } from '@/lib/presupuesto-pdf';
 import { correoTeoLabs, TEO_LABS } from '@/lib/correo-plantilla';
 
-const FIRMA = 'Steven Núñez · Teo Labs';
 import { correoConfigurado, enviarCorreo } from '@/lib/correo';
 import { registrarAviso } from '@/lib/avisos';
 import { calcularTotales, fechaCorta, numeroPresupuesto, pesos } from '@/lib/presupuestos';
@@ -129,7 +128,6 @@ export async function enviarPresupuesto(input: unknown): Promise<Resultado<{ enl
     datos,
     lineas: pr.items.map((i) => [i.titulo, i.monto < 0 ? `-${pesos(-i.monto)}` : pesos(i.monto), i.pagado] as [string, string, boolean]),
     mensaje: d.data.mensaje,
-    firma: FIRMA,
     boton: { texto: 'Ver y aceptar el presupuesto', url: enlace },
     nota: 'Ahí ves el detalle de cada ítem, lo aceptas con un clic y descargas el PDF, que también va adjunto.',
   });

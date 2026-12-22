@@ -354,8 +354,9 @@ export async function pdfDePresupuesto(pr: PresupuestoCompleto): Promise<Uint8Ar
     let x = (A4.ancho - total) / 2;
     const base = MARGEN - 20;
 
-    p.drawText(`${TEO_LABS.razonSocial} · ${TEO_LABS.ciudad} · www.teolabs.app`, {
-      x: (A4.ancho - normal.widthOfTextAtSize(`${TEO_LABS.razonSocial} · ${TEO_LABS.ciudad} · www.teolabs.app`, 7.5)) / 2,
+    const pie = `${TEO_LABS.razonSocial} · RUT ${TEO_LABS.rut} · www.teolabs.app`;
+    p.drawText(pie, {
+      x: (A4.ancho - normal.widthOfTextAtSize(pie, 7.5)) / 2,
       y: base + 13,
       size: 7.5,
       font: normal,

@@ -97,7 +97,7 @@ async function avisar(e: ErrorAnotado, mensaje: string, huella: string) {
     '',
     'El detalle está en Supabase → tabla errores. Si se repite, no vuelve a avisar hasta marcarlo resuelto.',
     '',
-    'Teo Labs · TEO LABS SpA · La Serena, Chile · https://teolabs.app',
+    'Teo Labs · TEO LABS SpA · RUT 78.518.165-4 · https://teolabs.app',
   ].join('\n');
 
   const html = `<!doctype html><html lang="es"><body style="margin:0;padding:24px 12px;background:#f3f5f8;font-family:Segoe UI,Arial,Helvetica,sans-serif;color:#0b1020">
@@ -118,7 +118,7 @@ ${filas.map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:#5b6475">${
 <p style="margin:16px 0 0;font-size:13px;color:#5b6475">El detalle está en Supabase → tabla <b>errores</b>. Si se repite, no vuelve a avisar hasta marcarlo resuelto.</p>
 </td></tr>
 <tr><td style="background:#ffffff;border-top:1px solid #e3e6ec;border-radius:0 0 14px 14px;padding:14px 24px;font-size:12px;color:#5b6475;line-height:1.6">
-TEO LABS SpA · RUT 78.518.165-4 · La Serena, Región de Coquimbo, Chile · <a href="https://teolabs.app" style="color:#2f4bff">teolabs.app</a><br>
+TEO LABS SpA · RUT 78.518.165-4 · <a href="https://teolabs.app" style="color:#2f4bff">teolabs.app</a><br>
 Enviado desde teolabs.app · Desarrollado por <a href="https://www.teolabs.app" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${teoLabsDegradado()}</a> ®
 </td></tr>
 </table></body></html>`;

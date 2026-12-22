@@ -114,7 +114,6 @@ export async function enviarAvisoDeProyecto(d: {
     destacado,
     datos,
     mensaje: d.mensaje,
-    firma: 'Steven Núñez · Teo Labs',
     boton: { texto: 'Ver el seguimiento del proyecto', url: `${SITE_URL}/seguimiento/${p.id}` },
   });
   await enviarCorreo({ para: d.para, cc: [COPIA()], asunto: d.asunto, texto, html });

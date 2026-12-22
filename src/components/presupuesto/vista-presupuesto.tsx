@@ -34,7 +34,7 @@ export default function VistaPresupuesto({
             <BrandMark className="h-10 w-10" title="" />
             <div>
               <div className="font-wordmark tracking-wordmark text-xl font-bold">Teo Labs</div>
-              <div className="text-xs text-white/60">Software a medida · La Serena</div>
+              <div className="text-xs text-white/60">Software a medida</div>
             </div>
           </div>
           <div className="text-right">

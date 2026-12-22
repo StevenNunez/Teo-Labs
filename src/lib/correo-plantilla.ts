@@ -12,7 +12,7 @@ import { SITE_URL } from '@/lib/site-url';
  * correos llevan la cara del cliente. Estos llevan la de Teo Labs, la del
  * creador: sobre "noche" (#0B1026) de punta a punta, marca centrada con la Θ,
  * tarjeta blanca con el filo cobalto → nebulosa, la cifra importante en
- * grande, firma de una persona y el lema de la portada al pie.
+ * grande, firma de Teo Labs con su WhatsApp y el lema de la portada al pie.
  *
  * Tablas y estilos en linea: Gmail y Outlook ignoran <style>, flex y SVG. Los
  * degradados llevan un color de respaldo para Outlook. Si el cliente bloquea
@@ -22,7 +22,6 @@ import { SITE_URL } from '@/lib/site-url';
 export const TEO_LABS = {
   razonSocial: 'TEO LABS SpA',
   rut: '78.518.165-4',
-  ciudad: 'La Serena, Chile',
   correo: 'hola@teolabs.app',
   whatsapp: '+56 9 3093 8222',
   whatsappLink: 'https://wa.me/56930938222',
@@ -59,7 +58,7 @@ export type Plantilla = {
   mensaje: string;
   boton?: { texto: string; url: string };
   nota?: string;
-  /** Quien firma. Por defecto, el equipo. */
+  /** Quien firma. Por defecto, Teo Labs. */
   firma?: string;
 };
 
@@ -89,7 +88,7 @@ export function correoTeoLabs(p: Plantilla): { html: string; texto: string } {
     .join('');
 
   const datos = (p.datos ?? []).slice(0, 3);
-  const firma = p.firma ?? 'El equipo de Teo Labs';
+  const firma = p.firma ?? 'Teo Labs';
 
   const bloqueCifra =
     p.destacado || datos.length
@@ -162,7 +161,7 @@ export function correoTeoLabs(p: Plantilla): { html: string; texto: string } {
           <img src="${T.logo}" width="52" height="52" alt="" style="display:block;border:0;margin:0 auto 12px">
           <div style="${FUENTE};font-size:28px;line-height:1;font-weight:bold;letter-spacing:-1.2px">${marcaEnLetras()}</div>
         </a>
-        <div style="${FUENTE};margin-top:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${T.estrella}">Software a medida &nbsp;·&nbsp; La Serena</div>
+        <div style="${FUENTE};margin-top:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${T.estrella}">Software a medida</div>
       </td></tr>
 
       <!-- Tarjeta -->
@@ -205,7 +204,6 @@ export function correoTeoLabs(p: Plantilla): { html: string; texto: string } {
                     <div style="font-size:15px;font-weight:bold;color:${T.tinta}">${escapar(firma)}</div>
                     <div style="margin-top:3px;font-size:13px;color:${T.suave}">
                       <a href="${T.whatsappLink}" target="_blank" style="color:${T.cobalto};text-decoration:none;font-weight:bold">WhatsApp ${T.whatsapp}</a>
-                      &nbsp;·&nbsp; <a href="mailto:${T.correo}" style="color:${T.suave};text-decoration:none">${T.correo}</a>
                     </div>
                   </td>
                 </tr></table>
@@ -225,7 +223,7 @@ export function correoTeoLabs(p: Plantilla): { html: string; texto: string } {
       <tr><td align="center" style="${FUENTE};padding:30px 20px 0">
         <div style="font-size:15px;line-height:1.4;font-style:italic;color:#DCE1FA">${escapar(T.lema)}</div>
         <div style="margin-top:18px;font-size:12px;line-height:1.8;color:${T.estrella}">
-          <strong style="color:#ffffff">${T.razonSocial}</strong> · RUT ${T.rut} · ${T.ciudad}<br>
+          <strong style="color:#ffffff">${T.razonSocial}</strong> · RUT ${T.rut}<br>
           <a href="${T.sitio}" target="_blank" style="color:#ffffff;font-weight:bold;text-decoration:none">www.teolabs.app</a>
         </div>
         <div style="margin-top:18px;font-size:11px;color:${T.estrella}">
@@ -254,11 +252,11 @@ export function correoTeoLabs(p: Plantilla): { html: string; texto: string } {
     p.nota ?? '',
     '',
     firma,
-    `WhatsApp ${T.whatsapp} · ${T.correo}`,
+    `WhatsApp ${T.whatsapp}`,
     '',
     '—',
     T.lema,
-    `${T.razonSocial} · RUT ${T.rut} · ${T.ciudad}`,
+    `${T.razonSocial} · RUT ${T.rut}`,
     'www.teolabs.app',
     'Desarrollado por Teo Labs ®',
   ]
