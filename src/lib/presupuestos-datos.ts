@@ -3,7 +3,7 @@ import 'server-only';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { SITE_URL } from '@/lib/site-url';
-import type { ClienteDePresupuesto, Presupuesto, PresupuestoCompleto } from '@/lib/presupuestos';
+import type { ClienteDePresupuesto, FuncionCatalogo, Presupuesto, PresupuestoCompleto } from '@/lib/presupuestos';
 
 /**
  * Lectura de presupuestos, solo servidor (service_role).
@@ -85,4 +85,16 @@ export async function opcionesDelEditor() {
     clientes: (c.data ?? []) as ClienteDePresupuesto[],
     proyectos: (p.data ?? []) as { id: string; name: string; client_id: string }[],
   };
+}
+
+/** El catalogo de funciones. Si la tabla aun no existe, avisa sin romper el editor. */
+export async function listarCatalogo(): Promise<{ ok: true; funciones: FuncionCatalogo[] } | { ok: false; message: string }> {
+  if (!supabaseAdmin) return { ok: false, message: 'La base de datos no está configurada.' };
+  const { data, error } = await supabaseAdmin
+    .from('catalogo_funciones')
+    .select('id, categoria, titulo, detalle, monto, posicion')
+    .order('posicion')
+    .order('titulo');
+  if (error) return { ok: false, message: error.message };
+  return { ok: true, funciones: (data ?? []) as FuncionCatalogo[] };
 }

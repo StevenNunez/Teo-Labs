@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, FileText, Plus } from 'lucide-react';
+import { ArrowLeft, BookMarked, FileText, Plus } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
@@ -29,11 +29,18 @@ export default async function PaginaPresupuestos() {
             <h1 className="text-4xl font-bold font-headline tracking-tight">Presupuestos</h1>
             <p className="text-muted-foreground mt-1">Arma, envía y sigue cada presupuesto hasta que el cliente lo acepta.</p>
           </div>
-          <Button asChild className="rounded-xl">
-            <Link href="/admin/presupuestos/nuevo">
-              <Plus className="h-4 w-4 mr-2" /> Nuevo presupuesto
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" className="rounded-xl">
+              <Link href="/admin/presupuestos/catalogo">
+                <BookMarked className="h-4 w-4 mr-2" /> Catálogo de funciones
+              </Link>
+            </Button>
+            <Button asChild className="rounded-xl">
+              <Link href="/admin/presupuestos/nuevo">
+                <Plus className="h-4 w-4 mr-2" /> Nuevo presupuesto
+              </Link>
+            </Button>
+          </div>
         </div>
 
         <Card className="border-border/50 shadow-xl rounded-2xl overflow-hidden">

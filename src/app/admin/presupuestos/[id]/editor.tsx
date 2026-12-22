@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowDown,
   ArrowUp,
+  BookMarked,
+  BookmarkPlus,
   Check,
   Copy,
   Download,
@@ -41,9 +43,11 @@ import {
   type ClienteDePresupuesto,
   type EstadoPresupuesto,
   type Impuesto,
+  type FuncionCatalogo,
   type PresupuestoCompleto,
 } from '@/lib/presupuestos';
 import { cambiarEstado, enviarPresupuesto, guardarPresupuesto, nuevoEnlace } from '../actions';
+import { DialogoFuncion, SelectorDeCatalogo, type BorradorFuncion } from '../catalogo-ui';
 
 type Item = { clave: string; titulo: string; detalle: string; monto: string; pagado: boolean };
 
@@ -67,12 +71,14 @@ export default function Editor({
   clientes,
   proyectos,
   vigenciaPorDefecto,
+  catalogo,
 }: {
   inicial: PresupuestoCompleto | null;
   tieneEnlace: boolean;
   clientes: ClienteDePresupuesto[];
   proyectos: { id: string; name: string; client_id: string }[];
   vigenciaPorDefecto: string;
+  catalogo: FuncionCatalogo[];
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -107,6 +113,34 @@ export default function Editor({
     mensaje: '',
   });
   const [enlace, setEnlace] = useState<string | null>(null);
+  const [selector, setSelector] = useState(false);
+  const [borradorFuncion, setBorradorFuncion] = useState<BorradorFuncion | null>(null);
+  const categorias = useMemo(() => [...new Set(catalogo.map((f) => f.categoria))], [catalogo]);
+
+  const itemVacio = (i: Item) => !i.titulo.trim() && !i.detalle.trim() && !i.monto;
+  const agregarDelCatalogo = (elegidas: FuncionCatalogo[]) => {
+    const nuevos = elegidas.map((f) => ({
+      clave: claveNueva(),
+      titulo: f.titulo,
+      detalle: f.detalle ?? '',
+      monto: String(f.monto),
+      pagado: false,
+    }));
+    // Las filas en blanco no se quedan colgando entre los items del catalogo.
+    setItems((xs) => [...xs.filter((x) => !itemVacio(x)), ...nuevos]);
+    setCambios(true);
+  };
+  /** Guarda el item en el catalogo; si ya hay uno con el mismo titulo, lo actualiza. */
+  const guardarEnCatalogo = (it: Item) => {
+    const existente = catalogo.find((f) => f.titulo.trim().toLowerCase() === it.titulo.trim().toLowerCase());
+    setBorradorFuncion({
+      id: existente?.id ?? null,
+      categoria: existente?.categoria ?? categorias[0] ?? 'Sitio web',
+      titulo: it.titulo.trim(),
+      detalle: it.detalle.trim(),
+      monto: String(Math.max(0, Number(it.monto) || 0)),
+    });
+  };
 
   const marcar = <T,>(fn: (v: T) => void) => (v: T) => {
     fn(v);
@@ -393,6 +427,20 @@ export default function Editor({
                   Ya pagado
                 </label>
                 <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-xl"
+                    title={
+                      catalogo.some((f) => f.titulo.trim().toLowerCase() === it.titulo.trim().toLowerCase())
+                        ? 'Actualizar en el catálogo'
+                        : 'Guardar en el catálogo'
+                    }
+                    disabled={it.titulo.trim().length < 2}
+                    onClick={() => guardarEnCatalogo(it)}
+                  >
+                    <BookmarkPlus className="h-4 w-4" />
+                  </Button>
                   <Button variant="ghost" size="icon" className="rounded-xl" onClick={() => mover(i, -1)} disabled={i === 0} title="Subir">
                     <ArrowUp className="h-4 w-4" />
                   </Button>
@@ -416,16 +464,28 @@ export default function Editor({
               </div>
             </div>
           ))}
-          <Button
-            variant="outline"
-            className="rounded-xl w-full border-dashed"
-            onClick={() => {
-              setItems((xs) => [...xs, { clave: claveNueva(), titulo: '', detalle: '', monto: '', pagado: false }]);
-              setCambios(true);
-            }}
-          >
-            <Plus className="h-4 w-4 mr-2" /> Agregar ítem
-          </Button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button variant="outline" className="rounded-xl border-primary/40 text-primary hover:bg-primary/5" onClick={() => setSelector(true)}>
+              <BookMarked className="h-4 w-4 mr-2" /> Agregar desde el catálogo
+            </Button>
+            <Button
+              variant="outline"
+              className="rounded-xl border-dashed"
+              onClick={() => {
+                setItems((xs) => [...xs, { clave: claveNueva(), titulo: '', detalle: '', monto: '', pagado: false }]);
+                setCambios(true);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-2" /> Ítem en blanco
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            ¿Escribiste una función que vas a volver a ofrecer? Guárdala con{' '}
+            <BookmarkPlus className="inline h-3.5 w-3.5 -mt-0.5" /> y queda en el catálogo para el próximo presupuesto.{' '}
+            <a href="/admin/presupuestos/catalogo" className="underline underline-offset-2 hover:text-foreground">
+              Ver el catálogo
+            </a>
+          </p>
 
           <div className="ml-auto max-w-sm space-y-1.5 pt-2 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Valor total</span><span>{pesos(totales.total)}</span></div>
@@ -494,6 +554,15 @@ export default function Editor({
           </CardContent>
         </Card>
       )}
+
+      <SelectorDeCatalogo
+        abierto={selector}
+        funciones={catalogo}
+        titulosUsados={items.map((i) => i.titulo)}
+        onCerrar={() => setSelector(false)}
+        onAgregar={agregarDelCatalogo}
+      />
+      <DialogoFuncion borrador={borradorFuncion} categorias={categorias} onCerrar={() => setBorradorFuncion(null)} />
 
       <Dialog open={envio.abierto} onOpenChange={(abierto) => setEnvio((e) => ({ ...e, abierto }))}>
         <DialogContent className="sm:max-w-lg rounded-2xl">

@@ -96,3 +96,33 @@ export function calcularTotales(items: Pick<ItemPresupuesto, 'monto' | 'pagado'>
 /** 'YYYY-MM-DD' → '21-12-2026'. */
 export const fechaCorta = (iso: string | null | undefined) =>
   iso ? iso.slice(0, 10).split('-').reverse().join('-') : '—';
+
+/** Una funcion del catalogo: lo que se ofrece, con su detalle y valor sugerido. */
+export interface FuncionCatalogo {
+  id: string;
+  categoria: string;
+  titulo: string;
+  detalle: string | null;
+  monto: number;
+  posicion: number;
+}
+
+/** Orden en que se muestran las categorias; las nuevas van al final. */
+export const CATEGORIAS_CATALOGO = [
+  'Sitio web',
+  'Tienda y pagos',
+  'Gestión del negocio',
+  'Apps',
+  'Integraciones y automatización',
+  'Servicios',
+];
+
+export function agruparCatalogo(funciones: FuncionCatalogo[]): [string, FuncionCatalogo[]][] {
+  const grupos = new Map<string, FuncionCatalogo[]>();
+  for (const c of CATEGORIAS_CATALOGO) grupos.set(c, []);
+  for (const f of [...funciones].sort((a, b) => a.posicion - b.posicion || a.titulo.localeCompare(b.titulo))) {
+    if (!grupos.has(f.categoria)) grupos.set(f.categoria, []);
+    grupos.get(f.categoria)!.push(f);
+  }
+  return [...grupos].filter(([, fs]) => fs.length > 0);
+}

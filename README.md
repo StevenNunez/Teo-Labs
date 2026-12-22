@@ -66,6 +66,7 @@ se sirve: falla cerrado.
 | **Ver como cliente** | Abre la página de seguimiento tal como la ve el cliente. |
 | **Avisar al cliente** | Correo al cliente del proyecto con texto propuesto según el tipo (recordatorio de pago, mantención por vencer, avance o mensaje libre), editable antes de enviar, con copia a `hola@teolabs.app` y registro de cada aviso. |
 | **Presupuestos** (`/admin/presupuestos`) | Presupuesto por ítems, con lo ya pagado y descuentos, IVA incluido o neto, vigencia, plazo, forma de pago y condiciones. PDF con la marca, envío por correo con el PDF adjunto o enlace para WhatsApp, y estado: borrador, enviado, aceptado o rechazado. Muestra cuándo el cliente lo abrió y cuándo lo aceptó. |
+| **Catálogo de funciones** (`/admin/presupuestos/catalogo`) | Lo que Teo Labs ofrece, por categoría (sitio web, tienda y pagos, gestión, apps, integraciones, servicios), cada función con el detalle de lo que se hace y un valor sugerido. En el editor se buscan y se suman al presupuesto con un clic; un ítem escrito a mano se guarda en el catálogo para el próximo. |
 | **Avisos de vencimiento** | Cada día a las 9:00 revisa las mantenciones y le escribe al cliente 30 y 7 días antes y el día que vence. Cada aviso sale una sola vez y Teo Labs recibe el resumen del día. Se puede apagar por proyecto. |
 
 ---
@@ -191,7 +192,7 @@ src/
 │   ├── demo/                  maquetas por rubro (noindex)
 │   ├── privacidad/ terminos/  legales
 │   ├── admin/                 panel: proyectos, acciones del servidor y diálogo de edición
-│   ├── admin/presupuestos/    presupuestos: lista, editor, PDF y vista previa
+│   ├── admin/presupuestos/    presupuestos: lista, editor, catálogo, PDF y vista previa
 │   ├── seguimiento/[id]/      página privada de avance para el cliente
 │   ├── presupuesto/[id]/      presupuesto del cliente: ver, descargar y aceptar
 │   ├── api/avisos/            tarea diaria de avisos de vencimiento

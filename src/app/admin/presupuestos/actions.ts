@@ -210,3 +210,58 @@ export async function eliminarPresupuesto(id: string): Promise<Resultado> {
   revalidatePath('/admin/presupuestos');
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// Catalogo de funciones
+// ---------------------------------------------------------------------------
+
+const esquemaFuncion = z.object({
+  id: z.string().uuid().nullable(),
+  categoria: z.string().trim().min(2, 'Elige o escribe una categoría').max(60),
+  titulo: z.string().trim().min(2, 'La función necesita un título').max(120),
+  detalle: texto,
+  monto: z.coerce.number().int('El valor va sin decimales').min(0, 'El valor sugerido no puede ser negativo'),
+});
+
+/** Crea o actualiza una funcion del catalogo. Una nueva queda al final de su categoria. */
+export async function guardarFuncion(input: unknown): Promise<Resultado<{ id: string }>> {
+  const no = await puede();
+  if (no) return { ok: false, message: no };
+  const p = esquemaFuncion.safeParse(input);
+  if (!p.success) return { ok: false, message: p.error.issues[0]?.message ?? 'Revisa los datos' };
+  const { id, ...campos } = p.data;
+  const db = supabaseAdmin!;
+
+  let r;
+  if (id) {
+    r = await db.from('catalogo_funciones').update(campos).eq('id', id).select('id').single();
+  } else {
+    const { data: ultima } = await db
+      .from('catalogo_funciones')
+      .select('posicion')
+      .eq('categoria', campos.categoria)
+      .order('posicion', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    r = await db
+      .from('catalogo_funciones')
+      .insert({ ...campos, posicion: (ultima?.posicion ?? 900) + 10 })
+      .select('id')
+      .single();
+  }
+  if (r.error?.code === '23505') return { ok: false, message: 'Ya hay una función con ese título en el catálogo.' };
+  if (r.error || !r.data) return { ok: false, message: 'No se pudo guardar en el catálogo.' };
+
+  revalidatePath('/admin/presupuestos/catalogo');
+  return { ok: true, id: r.data.id };
+}
+
+export async function eliminarFuncion(id: string): Promise<Resultado> {
+  const no = await puede();
+  if (no) return { ok: false, message: no };
+  if (!z.string().uuid().safeParse(id).success) return { ok: false, message: 'Función inválida' };
+  const { error } = await supabaseAdmin!.from('catalogo_funciones').delete().eq('id', id);
+  if (error) return { ok: false, message: 'No se pudo quitar del catálogo.' };
+  revalidatePath('/admin/presupuestos/catalogo');
+  return { ok: true };
+}

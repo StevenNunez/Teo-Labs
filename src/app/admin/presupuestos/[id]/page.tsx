@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
-import { cargarPresupuesto, opcionesDelEditor } from '@/lib/presupuestos-datos';
+import { cargarPresupuesto, listarCatalogo, opcionesDelEditor } from '@/lib/presupuestos-datos';
 import Editor from './editor';
 
 export const metadata: Metadata = { title: 'Presupuesto', robots: { index: false, follow: false } };
@@ -19,7 +19,11 @@ function en15Dias() {
 export default async function PaginaPresupuesto({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const nuevo = id === 'nuevo';
-  const [pr, opciones] = await Promise.all([nuevo ? null : cargarPresupuesto(id), opcionesDelEditor()]);
+  const [pr, opciones, catalogo] = await Promise.all([
+    nuevo ? null : cargarPresupuesto(id),
+    opcionesDelEditor(),
+    listarCatalogo(),
+  ]);
   if (!nuevo && !pr) notFound();
 
   const { token_hash, ...presupuesto } = pr ?? { token_hash: null };
@@ -40,6 +44,7 @@ export default async function PaginaPresupuesto({ params }: { params: Promise<{ 
           clientes={opciones.clientes}
           proyectos={opciones.proyectos}
           vigenciaPorDefecto={en15Dias()}
+          catalogo={catalogo.ok ? catalogo.funciones : []}
         />
       </main>
       <Footer />
