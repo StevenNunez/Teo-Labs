@@ -40,7 +40,7 @@ const statusReportPrompt = ai.definePrompt({
     - Tarea actual: {{{currentStep}}}
     - Próximo hito: {{{nextMilestone}}}
     
-    Usa emojis de tecnología (🚀, 💻, ✅) y menciona que el seguimiento en tiempo real está disponible en su link personalizado.
+    Usa emojis de tecnología (🚀, 💻, ✅) con moderación. No escribas ningún enlace ni inventes fechas o datos: el enlace de seguimiento se agrega solo al final del mensaje.
     El mensaje debe ser conciso, impactante y terminar reforzando el compromiso de Teo Labs.`,
 });
 

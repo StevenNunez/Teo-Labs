@@ -10,7 +10,9 @@ import { correoTeoLabs, TEO_LABS } from '@/lib/correo-plantilla';
 
 import { correoConfigurado, enviarCorreo } from '@/lib/correo';
 import { registrarAviso } from '@/lib/avisos';
-import { calcularTotales, fechaCorta, numeroPresupuesto, pesos } from '@/lib/presupuestos';
+import { calcularTotales, estaVencido, fechaCorta, numeroPresupuesto, pesos } from '@/lib/presupuestos';
+import { hoyEnChile, sumarDias } from '@/lib/fechas';
+import { leerMonto } from '@/lib/montos';
 import { anotarError } from '@/lib/errores-servidor';
 
 /**
@@ -42,11 +44,27 @@ const esquema = z.object({
       z.object({
         titulo: z.string().trim().min(2, 'Cada ítem necesita un título'),
         detalle: texto,
-        monto: z.coerce.number().int('Los montos van sin decimales'),
+        monto: z.unknown().transform((v, ctx) => {
+          const n = leerMonto(v);
+          if (n !== undefined) return n ?? 0;
+          ctx.addIssue({ code: 'custom', message: 'Hay un monto que no se entiende. Escríbelo en pesos, sin decimales: 850.000' });
+          return z.NEVER;
+        }),
         pagado: z.boolean(),
       }),
     )
     .min(1, 'Agrega al menos un ítem'),
+  /** Datos del cliente que salen en el presupuesto; se guardan en su ficha. */
+  cliente: z
+    .object({
+      razon_social: texto,
+      rut: texto.refine((v) => v === null || /^[\d.]{7,12}-[\dkK]$/.test(v), 'RUT del cliente inválido (ej: 76.123.456-7)'),
+      contact_name: texto,
+      email: texto.refine((v) => v === null || z.string().email().safeParse(v).success, 'Correo del cliente inválido'),
+      whatsapp: texto,
+    })
+    .nullable()
+    .optional(),
 });
 
 async function puede(): Promise<string | null> {
@@ -60,30 +78,27 @@ export async function guardarPresupuesto(input: unknown): Promise<Resultado<{ id
   if (no) return { ok: false, message: no };
   const p = esquema.safeParse(input);
   if (!p.success) return { ok: false, message: p.error.issues[0]?.message ?? 'Revisa los datos' };
-  const { id, items, ...campos } = p.data;
-  const db = supabaseAdmin!;
+  const { id, items, cliente, ...campos } = p.data;
 
-  let idFinal = id;
-  if (id) {
-    const { error } = await db.from('presupuestos').update(campos).eq('id', id);
-    if (error) return { ok: false, message: 'No se pudo guardar el presupuesto.' };
-  } else {
-    const { data, error } = await db.from('presupuestos').insert(campos).select('id').single();
-    if (error || !data) return { ok: false, message: 'No se pudo crear el presupuesto.' };
-    idFinal = data.id;
+  // Encabezado, items y ficha del cliente se guardan juntos en la base: o queda
+  // todo, o no cambia nada.
+  const { data, error } = await supabaseAdmin!.rpc('guardar_presupuesto', {
+    p_id: id,
+    p_campos: campos,
+    p_items: items,
+    p_cliente: cliente ?? null,
+  });
+  if (error) {
+    if (error.message.includes('YA_ACEPTADO')) {
+      return { ok: false, message: 'El cliente ya lo aceptó, así que no se puede cambiar. Duplícalo para hacer otra versión.' };
+    }
+    if (error.message.includes('NO_EXISTE')) return { ok: false, message: 'Este presupuesto ya no existe.' };
+    await anotarError({ origen: 'servidor', donde: 'presupuestos/guardar', error });
+    return { ok: false, message: 'No se pudo guardar. No se cambió nada: intenta de nuevo.' };
   }
 
-  // Los items se reemplazan enteros: es mas simple que comparar uno por uno y
-  // el orden queda exactamente como se ve en el editor.
-  await db.from('presupuesto_items').delete().eq('presupuesto_id', idFinal!);
-  const { error: e2 } = await db
-    .from('presupuesto_items')
-    .insert(items.map((it, i) => ({ ...it, presupuesto_id: idFinal, posicion: i + 1 })));
-  if (e2) return { ok: false, message: 'Se guardó el encabezado pero no los ítems. Intenta de nuevo.' };
-
-  revalidatePath('/admin/presupuestos');
-  revalidatePath(`/admin/presupuestos/${idFinal}`);
-  return { ok: true, id: idFinal! };
+  revalidatePath('/admin', 'layout');
+  return { ok: true, id: data as string };
 }
 
 const esquemaEnvio = z.object({
@@ -107,6 +122,10 @@ export async function enviarPresupuesto(input: unknown): Promise<Resultado<{ enl
 
   const pr = await cargarPresupuesto(d.data.id);
   if (!pr) return { ok: false, message: 'No encontré el presupuesto.' };
+
+  if (pr.estado !== 'aceptado' && estaVencido(pr)) {
+    return { ok: false, message: 'La vigencia ya pasó. Cambia la fecha de «Válido hasta» y guarda antes de enviarlo.' };
+  }
 
   const token = nuevoToken();
   const enlace = enlacePublico(pr.id, token);
@@ -132,6 +151,22 @@ export async function enviarPresupuesto(input: unknown): Promise<Resultado<{ enl
     nota: 'Ahí ves el detalle de cada ítem, lo aceptas con un clic y descargas el PDF, que también va adjunto.',
   });
 
+  // El enlace se guarda ANTES de enviar: si fallara despues, el cliente
+  // recibiria un boton que no abre.
+  const antes = { token_hash: pr.token_hash, enviado_at: pr.enviado_at, estado: pr.estado, visto_at: pr.visto_at };
+  const { error: eEnlace } = await supabaseAdmin!
+    .from('presupuestos')
+    .update({
+      token_hash: huella(token),
+      enviado_at,
+      ...(pr.estado === 'aceptado' ? {} : { estado: 'enviado', visto_at: null }),
+    })
+    .eq('id', pr.id);
+  if (eEnlace) {
+    await anotarError({ origen: 'servidor', donde: 'presupuestos/enviar', error: eEnlace });
+    return { ok: false, message: 'No se pudo preparar el enlace. No se envió nada: intenta de nuevo.' };
+  }
+
   try {
     await enviarCorreo({
       para: d.data.para,
@@ -142,18 +177,11 @@ export async function enviarPresupuesto(input: unknown): Promise<Resultado<{ enl
       adjuntos: [{ nombre: `Presupuesto-${String(pr.numero).padStart(4, '0')}-Teo-Labs.pdf`, contenido: pdf }],
     });
   } catch (e) {
+    await supabaseAdmin!.from('presupuestos').update(antes).eq('id', pr.id).eq('token_hash', huella(token));
     await anotarError({ origen: 'servidor', donde: 'presupuestos/enviar', error: e });
     return { ok: false, message: 'El servidor de correo no aceptó el envío. Revisa la casilla y vuelve a intentar.' };
   }
 
-  await supabaseAdmin!
-    .from('presupuestos')
-    .update({
-      token_hash: huella(token),
-      enviado_at,
-      estado: pr.estado === 'aceptado' ? 'aceptado' : 'enviado',
-    })
-    .eq('id', pr.id);
   await registrarAviso({
     client_id: pr.client_id,
     project_id: pr.project_id,
@@ -163,49 +191,102 @@ export async function enviarPresupuesto(input: unknown): Promise<Resultado<{ enl
     asunto,
   });
 
-  revalidatePath('/admin/presupuestos');
-  revalidatePath(`/admin/presupuestos/${pr.id}`);
+  revalidatePath('/admin', 'layout');
   return { ok: true, enlace };
 }
 
-/** Un enlace privado nuevo, para mandarlo por WhatsApp. El anterior deja de servir. */
+/**
+ * Un enlace privado nuevo, para mandarlo por WhatsApp. El anterior deja de
+ * servir y el presupuesto queda como enviado.
+ */
 export async function nuevoEnlace(id: string): Promise<Resultado<{ enlace: string }>> {
   const no = await puede();
   if (no) return { ok: false, message: no };
-  if (!z.string().uuid().safeParse(id).success) return { ok: false, message: 'Presupuesto inválido.' };
+  const pr = await cargarPresupuesto(id);
+  if (!pr) return { ok: false, message: 'No encontré el presupuesto.' };
+  if (pr.estado !== 'aceptado' && estaVencido(pr)) {
+    return { ok: false, message: 'La vigencia ya pasó. Cambia la fecha de «Válido hasta» y guarda antes de compartirlo.' };
+  }
   const token = nuevoToken();
-  const { error } = await supabaseAdmin!.from('presupuestos').update({ token_hash: huella(token) }).eq('id', id);
-  if (error) return { ok: false, message: 'No se pudo crear el enlace.' };
-  return { ok: true, enlace: enlacePublico(id, token) };
-}
-
-export async function cambiarEstado(input: unknown): Promise<Resultado> {
-  const no = await puede();
-  if (no) return { ok: false, message: no };
-  const d = z
-    .object({ id: z.string().uuid(), estado: z.enum(['borrador', 'enviado', 'aceptado', 'rechazado']) })
-    .safeParse(input);
-  if (!d.success) return { ok: false, message: 'Estado inválido.' };
   const { error } = await supabaseAdmin!
     .from('presupuestos')
     .update({
-      estado: d.data.estado,
-      ...(d.data.estado === 'aceptado' ? { aceptado_at: new Date().toISOString() } : {}),
+      token_hash: huella(token),
+      ...(pr.estado === 'aceptado' ? {} : { estado: 'enviado', enviado_at: new Date().toISOString(), visto_at: null }),
     })
-    .eq('id', d.data.id);
-  if (error) return { ok: false, message: 'No se pudo cambiar el estado.' };
-  revalidatePath('/admin/presupuestos');
-  revalidatePath(`/admin/presupuestos/${d.data.id}`);
+    .eq('id', id);
+  if (error) return { ok: false, message: 'No se pudo crear el enlace.' };
+  revalidatePath('/admin', 'layout');
+  return { ok: true, enlace: enlacePublico(id, token) };
+}
+
+/** Marca la respuesta del cliente cuando no la dio desde su enlace. */
+export async function cambiarEstado(input: unknown): Promise<Resultado> {
+  const no = await puede();
+  if (no) return { ok: false, message: no };
+  const d = z.object({ id: z.string().uuid(), estado: z.enum(['borrador', 'aceptado', 'rechazado']) }).safeParse(input);
+  if (!d.success) return { ok: false, message: 'Estado inválido.' };
+  const db = supabaseAdmin!;
+
+  if (d.data.estado === 'aceptado') {
+    const { data, error } = await db.rpc('aceptar_presupuesto', { p_id: d.data.id, p_origen: 'panel' });
+    if (error || (data !== 'ok' && data !== 'ya_aceptado')) return { ok: false, message: 'No se pudo marcar como aceptado.' };
+  } else {
+    // Al volver a borrador se borra la aceptacion (la copia de lo aceptado
+    // queda guardada aparte) y el enlace viejo deja de abrir.
+    const { error } = await db
+      .from('presupuestos')
+      .update(
+        d.data.estado === 'borrador'
+          ? { estado: 'borrador', aceptado_at: null, token_hash: null, enviado_at: null, visto_at: null }
+          : { estado: 'rechazado', aceptado_at: null },
+      )
+      .eq('id', d.data.id);
+    if (error) return { ok: false, message: 'No se pudo cambiar el estado.' };
+  }
+  revalidatePath('/admin', 'layout');
   return { ok: true };
 }
 
+/** Una copia en borrador, para cotizar algo parecido o hacer otra version. */
+export async function duplicarPresupuesto(id: string): Promise<Resultado<{ id: string }>> {
+  const no = await puede();
+  if (no) return { ok: false, message: no };
+  const pr = await cargarPresupuesto(id);
+  if (!pr) return { ok: false, message: 'No encontré el presupuesto.' };
+  const { data, error } = await supabaseAdmin!.rpc('guardar_presupuesto', {
+    p_id: null,
+    p_campos: {
+      client_id: pr.client_id,
+      project_id: pr.project_id,
+      titulo: pr.titulo,
+      introduccion: pr.introduccion,
+      impuesto: pr.impuesto,
+      valido_hasta: sumarDias(hoyEnChile(), 15),
+      plazo: pr.plazo,
+      forma_pago: pr.forma_pago,
+      condiciones: pr.condiciones,
+    },
+    p_items: pr.items.map(({ titulo, detalle, monto, pagado }) => ({ titulo, detalle, monto, pagado })),
+    p_cliente: null,
+  });
+  if (error) {
+    await anotarError({ origen: 'servidor', donde: 'presupuestos/duplicar', error });
+    return { ok: false, message: 'No se pudo duplicar.' };
+  }
+  revalidatePath('/admin', 'layout');
+  return { ok: true, id: data as string };
+}
+
+/** Lo que algun dia se acepto no se elimina: es el respaldo de un acuerdo. */
 export async function eliminarPresupuesto(id: string): Promise<Resultado> {
   const no = await puede();
   if (no) return { ok: false, message: no };
   if (!z.string().uuid().safeParse(id).success) return { ok: false, message: 'Presupuesto inválido.' };
   const { error } = await supabaseAdmin!.from('presupuestos').delete().eq('id', id);
+  if (['23503', '23001'].includes(error?.code ?? '')) return { ok: false, message: 'Este presupuesto fue aceptado alguna vez: no se puede eliminar.' };
   if (error) return { ok: false, message: 'No se pudo eliminar.' };
-  revalidatePath('/admin/presupuestos');
+  revalidatePath('/admin', 'layout');
   return { ok: true };
 }
 
@@ -218,7 +299,12 @@ const esquemaFuncion = z.object({
   categoria: z.string().trim().min(2, 'Elige o escribe una categoría').max(60),
   titulo: z.string().trim().min(2, 'La función necesita un título').max(120),
   detalle: texto,
-  monto: z.coerce.number().int('El valor va sin decimales').min(0, 'El valor sugerido no puede ser negativo'),
+  monto: z.unknown().transform((v, ctx) => {
+    const n = leerMonto(v) ?? (v === '' ? 0 : undefined);
+    if (n !== undefined && n >= 0) return n;
+    ctx.addIssue({ code: 'custom', message: 'El valor no se entiende. Escríbelo en pesos, sin decimales: 850.000' });
+    return z.NEVER;
+  }),
 });
 
 /** Crea o actualiza una funcion del catalogo. Una nueva queda al final de su categoria. */

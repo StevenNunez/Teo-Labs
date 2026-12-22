@@ -14,17 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { MontoInput } from '@/components/panel/formularios';
+import { normalizar } from '@/components/panel/filtro';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { CATEGORIAS_CATALOGO, agruparCatalogo, pesos, type FuncionCatalogo } from '@/lib/presupuestos';
 import { guardarFuncion } from './actions';
-
-/** Sin tildes ni mayusculas, para que "app ios" encuentre "App descargable para iOS". */
-const normalizar = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
 
 export type BorradorFuncion = {
   id: string | null;
@@ -65,7 +60,7 @@ export function DialogoFuncion({
 
   const guardar = () =>
     iniciar(async () => {
-      const r = await guardarFuncion({ ...f, monto: Number(f.monto) || 0 });
+      const r = await guardarFuncion(f);
       if (!r.ok) {
         toast({ variant: 'destructive', title: 'No se guardó', description: r.message });
         return;
@@ -113,12 +108,11 @@ export function DialogoFuncion({
             </label>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">Valor sugerido</span>
-              <Input
-                className="rounded-xl text-right font-bold"
-                inputMode="numeric"
-                placeholder="$ 0"
-                value={f.monto}
-                onChange={(e) => setF({ ...f, monto: e.target.value.replace(/[^\d]/g, '') })}
+              <MontoInput
+                className="text-right font-bold"
+                placeholder="0"
+                valor={f.monto}
+                onCambio={(monto) => setF({ ...f, monto })}
               />
             </label>
           </div>
@@ -212,7 +206,7 @@ export function SelectorDeCatalogo({
               type="button"
               onClick={() => setCategoria(c)}
               className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                'rounded-full border px-3 py-2 text-xs font-medium transition-colors',
                 categoria === c ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
               )}
             >
@@ -294,7 +288,7 @@ export function SelectorDeCatalogo({
                 onCerrar();
               }}
             >
-              <Plus className="h-4 w-4 mr-2" /> Agregar{elegidas.length > 1 ? ` ${elegidas.length}` : ''}
+              <Plus className="h-4 w-4" /> Agregar{elegidas.length > 1 ? ` ${elegidas.length}` : ''}
             </Button>
           </div>
         </DialogFooter>

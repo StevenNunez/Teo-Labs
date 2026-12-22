@@ -1,8 +1,10 @@
 import { CheckCircle2, Download } from 'lucide-react';
+import { enlaceWhatsapp } from '@/lib/montos';
 import BrandMark from '@/components/ui/brand-mark';
 import {
   IMPUESTO_TEXTO,
   calcularTotales,
+  estaVencido,
   fechaCorta,
   numeroPresupuesto,
   pesos,
@@ -17,14 +19,20 @@ export default function VistaPresupuesto({
   pr,
   urlPdf,
   accion,
+  banco = [],
 }: {
   pr: PresupuestoCompleto;
   urlPdf: string;
+  /** Datos para transferir (lineas), si estan configurados. */
+  banco?: string[];
   /** El boton de aceptar (o el aviso de que ya se acepto). */
   accion?: React.ReactNode;
 }) {
   const t = calcularTotales(pr.items, pr.impuesto);
-  const vencido = pr.valido_hasta && pr.valido_hasta < new Date().toISOString().slice(0, 10);
+  const aceptado = pr.estado === 'aceptado';
+  // Una vez aceptado, que pase la fecha de vigencia ya no importa.
+  const vencido = !aceptado && estaVencido(pr);
+  const cerrado = vencido || pr.estado === 'rechazado';
 
   return (
     <article className="mx-auto max-w-3xl rounded-3xl border border-border/50 bg-card shadow-2xl overflow-hidden">
@@ -43,11 +51,32 @@ export default function VistaPresupuesto({
           </div>
         </div>
         <h1 className="mt-8 text-2xl md:text-3xl font-bold font-headline leading-tight">{pr.titulo}</h1>
-        {pr.cliente && <p className="mt-2 text-white/70">Para {pr.cliente.name}</p>}
+        {pr.cliente && (
+          <p className="mt-2 text-white/70">
+            Para {pr.cliente.name}
+            {pr.cliente.razon_social && pr.cliente.razon_social !== pr.cliente.name ? ` · ${pr.cliente.razon_social}` : ''}
+            {pr.cliente.rut ? ` · RUT ${pr.cliente.rut}` : ''}
+          </p>
+        )}
       </header>
       <div className="h-1 bg-gradient-to-r from-[#2F4BFF] to-[#8A5CFF]" />
 
       <div className="px-6 md:px-10 py-8 space-y-8">
+        {/* Lo que se paga, a la vista antes del detalle. */}
+        <div className="flex flex-col gap-3 rounded-2xl border-l-4 border-[#2F4BFF] bg-muted/40 p-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              {t.pagado ? 'Saldo por pagar' : 'Total a pagar'}
+            </div>
+            <div className="mt-1 text-3xl font-bold text-primary">{pesos(t.aPagar)}</div>
+          </div>
+          <div className="text-sm text-muted-foreground sm:text-right">
+            <div>Valor total del proyecto {pesos(t.total)}</div>
+            {t.pagado !== 0 && <div className="text-green-600">Ya pagado {pesos(t.pagado)}</div>}
+            {pr.impuesto !== 'ninguno' && <div>{IMPUESTO_TEXTO[pr.impuesto]}</div>}
+          </div>
+        </div>
+
         {pr.introduccion && (
           <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{pr.introduccion}</p>
         )}
@@ -61,7 +90,7 @@ export default function VistaPresupuesto({
                 {it.detalle && <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">{it.detalle}</p>}
               </div>
               <div className="text-right shrink-0">
-                <div className="font-bold">{it.monto < 0 ? `-${pesos(-it.monto)}` : pesos(it.monto)}</div>
+                <div className="font-bold">{pesos(it.monto)}</div>
                 <div
                   className={
                     it.pagado
@@ -110,6 +139,17 @@ export default function VistaPresupuesto({
           </dl>
         )}
 
+        {banco.length > 0 && (
+          <div className="rounded-2xl border p-5 text-sm">
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Datos para transferir</div>
+            <div className="mt-2 space-y-0.5">
+              {banco.map((l, i) => (
+                <div key={i} className={i === 0 ? 'font-semibold' : 'text-muted-foreground'}>{l}</div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between border-t pt-6">
           <a
             href={urlPdf}
@@ -117,10 +157,24 @@ export default function VistaPresupuesto({
           >
             <Download className="h-4 w-4" /> Descargar PDF
           </a>
-          {pr.aceptado_at ? (
+          {aceptado ? (
             <p className="inline-flex items-center gap-2 font-semibold text-green-600">
               <CheckCircle2 className="h-5 w-5" /> Aceptado el {fechaCorta(pr.aceptado_at)}
             </p>
+          ) : cerrado ? (
+            <div className="flex flex-col gap-2 sm:items-end">
+              <p className="text-sm text-muted-foreground">
+                {vencido ? 'Este presupuesto venció.' : 'Este presupuesto ya no está vigente.'}
+              </p>
+              <a
+                href={enlaceWhatsapp('56930938222', `Hola Teo Labs, quiero actualizar el presupuesto ${numeroPresupuesto(pr.numero)}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                Pedir uno actualizado
+              </a>
+            </div>
           ) : (
             accion
           )}

@@ -4,10 +4,12 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Cookie, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { CONSENT_EVENT, CONSENT_KEY } from '@/components/layout/analytics';
+import { usePathname } from 'next/navigation';
+import { CONSENT_EVENT, CONSENT_KEY, esPaginaPrivada } from '@/components/layout/analytics';
 
 export default function CookieBanner() {
   const [isVisible, setIsVisible] = useState(false);
+  const privada = esPaginaPrivada(usePathname());
 
   /**
    * Aparece cuando el visitante empieza a bajar, no a los 3 segundos.
@@ -55,7 +57,7 @@ export default function CookieBanner() {
   // Se guarda como "dismissed", que NO habilita analytics.
   const handleDismiss = () => saveConsent('dismissed');
 
-  if (!isVisible) return null;
+  if (!isVisible || privada) return null;
 
   return (
     <div className={cn(

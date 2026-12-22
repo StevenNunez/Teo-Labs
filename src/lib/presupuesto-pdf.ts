@@ -25,6 +25,7 @@ import {
   type PresupuestoCompleto,
 } from '@/lib/presupuestos';
 import { TEO_LABS } from '@/lib/correo-plantilla';
+import { datosBancarios } from '@/lib/presupuestos-datos';
 
 /**
  * El PDF del presupuesto, armado en el servidor para que salga igual desde el
@@ -199,17 +200,35 @@ export async function pdfDePresupuesto(pr: PresupuestoCompleto): Promise<Uint8Ar
   const c = pr.cliente;
   const finPara = bloque('Para', MARGEN, [
     ['Cliente', c?.name ?? '—'],
+    ['Razón social', c?.razon_social],
+    ['RUT', c?.rut],
     ['Contacto', c?.contact_name],
     ['Correo', c?.email],
     ['WhatsApp', c?.whatsapp],
   ]);
   const finDe = bloque('Emite', MARGEN + mitad + 24, [
-    ['Fecha', fechaCorta((pr.enviado_at ?? pr.updated_at).slice(0, 10))],
+    ['Fecha', fechaCorta(pr.enviado_at ?? pr.updated_at)],
     ['Válido hasta', pr.valido_hasta ? fechaCorta(pr.valido_hasta) : null],
     ['Correo', TEO_LABS.correo],
     ['WhatsApp', TEO_LABS.whatsapp],
   ]);
   y = Math.min(finPara, finDe) - 10;
+
+  /* ── Resumen: lo que el cliente paga, a la vista en la primera pagina ── */
+  const t = calcularTotales(pr.items, pr.impuesto);
+  {
+    const alto = 54;
+    pagina.drawRectangle({ x: MARGEN, y: y - alto, width: ancho, height: alto, color: FONDO });
+    pagina.drawRectangle({ x: MARGEN, y: y - alto, width: 3, height: alto, color: COBALTO });
+    texto(t.pagado ? 'SALDO POR PAGAR' : 'TOTAL A PAGAR', MARGEN + 16, y - 17, { tam: 7.5, fuente: negrita, color: SUAVE });
+    texto(pesos(t.aPagar), MARGEN + 16, y - 40, { tam: 20, fuente: negrita, color: COBALTO });
+    const resumen: string[] = [`Valor total del proyecto ${pesos(t.total)}`];
+    if (t.pagado) resumen.push(`Ya pagado ${pesos(t.pagado)}`);
+    if (pr.impuesto === 'mas_iva') resumen.push(`Neto ${pesos(t.saldo)} + IVA ${pesos(t.iva)}`);
+    if (pr.impuesto !== 'ninguno') resumen.push(IMPUESTO_TEXTO[pr.impuesto]);
+    resumen.forEach((l, i) => texto(l, derecha - 14, y - 17 - i * 11.5, { tam: 8.5, color: SUAVE, alinear: 'der' }));
+    y -= alto + 18;
+  }
 
   /* ── Titulo e introduccion ───────────────────────────────────────────── */
   raya(y);
@@ -266,7 +285,6 @@ export async function pdfDePresupuesto(pr: PresupuestoCompleto): Promise<Uint8Ar
   });
 
   /* ── Totales ─────────────────────────────────────────────────────────── */
-  const t = calcularTotales(pr.items, pr.impuesto);
   const filas: [string, string, boolean?][] = [['Valor total del proyecto', pesos(t.total)]];
   if (t.pagado) filas.push(['Ya pagado', `-${pesos(t.pagado)}`]);
   if (pr.impuesto === 'mas_iva') {
@@ -314,21 +332,40 @@ export async function pdfDePresupuesto(pr: PresupuestoCompleto): Promise<Uint8Ar
     }
   }
 
-  /* ── Aceptacion ──────────────────────────────────────────────────────── */
-  asegurar(80);
-  y -= 46;
+  /* ── Datos para transferir ───────────────────────────────────────────── */
+  const banco = await datosBancarios();
+  if (banco.length) {
+    asegurar(banco.length * 12 + 34);
+    y -= 6;
+    raya(y + 6);
+    texto('DATOS PARA TRANSFERIR', MARGEN, y - 8, { tam: 7.5, fuente: negrita, color: SUAVE });
+    y -= 24;
+    banco.forEach((l, i) => texto(l, MARGEN, y - i * 12, { tam: 9, fuente: i === 0 ? negrita : normal }));
+    y -= banco.length * 12;
+  }
+
+  /* ── Aceptacion: firma con nombre, RUT y fecha ───────────────────────── */
+  asegurar(130);
+  y -= 50;
   const colAc = ancho / 2;
   [
-    [pr.cliente?.name ?? 'Cliente', 'Acepta'],
-    [TEO_LABS.razonSocial, 'Emite'],
-  ].forEach(([nombre, rol], i) => {
-    const centro = MARGEN + colAc * i + colAc / 2;
-    raya(y, 0.8, TINTA, centro - colAc / 2 + 20, centro + colAc / 2 - 20);
-    texto(nombre, centro, y - 12, { tam: 9, fuente: negrita, alinear: 'centro' });
-    texto(rol, centro, y - 23, { tam: 8, color: SUAVE, alinear: 'centro' });
+    { rol: 'Acepta', empresa: c?.razon_social || c?.name || 'Cliente', rut: c?.rut },
+    { rol: 'Emite', empresa: TEO_LABS.razonSocial, rut: TEO_LABS.rut },
+  ].forEach(({ rol, empresa, rut }, i) => {
+    const x0 = MARGEN + colAc * i + 20;
+    const x1 = MARGEN + colAc * (i + 1) - 20;
+    raya(y, 0.8, TINTA, x0, x1);
+    texto(`${rol.toUpperCase()} · FIRMA`, x0, y - 11, { tam: 7, fuente: negrita, color: SUAVE });
+    texto(empresa, x0, y - 25, { tam: 9, fuente: negrita });
+    texto(rut ? `RUT ${rut}` : 'RUT', x0, y - 38, { tam: 8.5, color: rut ? TINTA : SUAVE });
+    if (!rut) raya(y - 39, 0.4, SUAVE, x0 + 22, x1);
+    texto('Nombre', x0, y - 53, { tam: 8.5, color: SUAVE });
+    raya(y - 54, 0.4, SUAVE, x0 + 38, x1);
+    texto('Fecha', x0, y - 68, { tam: 8.5, color: SUAVE });
+    raya(y - 69, 0.4, SUAVE, x0 + 32, x1);
   });
   if (pr.aceptado_at) {
-    texto(`Aceptado en línea el ${fechaCorta(pr.aceptado_at.slice(0, 10))}`, MARGEN + colAc / 2, y + 8, {
+    texto(`Aceptado en línea el ${fechaCorta(pr.aceptado_at)}`, MARGEN + colAc / 2, y + 8, {
       tam: 8.5,
       fuente: negrita,
       color: VERDE,

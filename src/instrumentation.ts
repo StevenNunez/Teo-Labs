@@ -16,7 +16,8 @@ export const onRequestError: Instrumentation.onRequestError = async (err, reques
       error: err,
       detalle: {
         metodo: request.method,
-        ruta: request.path,
+        // Sin la consulta: el enlace del presupuesto lleva ahi su llave.
+        ruta: request.path.split('?')[0],
         digest:
           typeof err === 'object' && err !== null && 'digest' in err
             ? String((err as { digest: unknown }).digest)

@@ -53,21 +53,24 @@ equipo genera con IA el mensaje de avance listo para mandar por WhatsApp.
 
 ## Lo que hace el panel (`/admin`)
 
-Protegido con clave (`ADMIN_PASSWORD`). Si la variable no está configurada, el panel no
-se sirve: falla cerrado.
+Se entra con clave (`ADMIN_PASSWORD`) en una pantalla propia; la sesión dura 7 días en ese
+navegador. Si la variable no está configurada, el panel no se sirve: falla cerrado.
+Funciona igual en el celular, con el menú abajo.
 
 | Módulo | Qué permite |
 |---|---|
-| **Centro de mandos** | Proyectos iniciados en los últimos 6 meses y facturación del año. |
-| **Gestión de proyectos** | Lista con buscador por cliente o proyecto: tipo, estado (en curso, activo, pausado, terminado), pago (pendiente, parcial, pagado), avance y vencimiento de la mantención, marcada en rojo si ya venció. |
-| **Alta y edición** | Proyecto nuevo con cliente existente o nuevo, monto en pesos, fecha de entrega, mantención, link al prototipo y notas internas. |
-| **Ruta de trabajo** | Cada proyecto nace con sus etapas (planificación y diseño, desarrollo de la interfaz, conexión con tus datos…). Moverlas es lo que el cliente ve avanzar. |
-| **Reporte con IA** | Genera el mensaje de avance para el cliente con el progreso, la etapa actual y el próximo hito, y lo abre en WhatsApp listo para enviar. |
-| **Ver como cliente** | Abre la página de seguimiento tal como la ve el cliente. |
-| **Avisar al cliente** | Correo al cliente del proyecto con texto propuesto según el tipo (recordatorio de pago, mantención por vencer, avance o mensaje libre), editable antes de enviar, con copia a `hola@teolabs.app` y registro de cada aviso. |
-| **Presupuestos** (`/admin/presupuestos`) | Presupuesto por ítems, con lo ya pagado y descuentos, IVA incluido o neto, vigencia, plazo, forma de pago y condiciones. PDF con la marca, envío por correo con el PDF adjunto o enlace para WhatsApp, y estado: borrador, enviado, aceptado o rechazado. Muestra cuándo el cliente lo abrió y cuándo lo aceptó. |
+| **Inicio** | Qué hacer hoy: solicitudes sin responder, entregas y mantenciones por vencer, saldos y presupuestos que esperan respuesta. Y la plata: lo que falta cobrar y lo recibido. |
+| **Solicitudes** | Lo que llega del cotizador de la web, con su estado y notas. Se responde por WhatsApp o correo y se convierte en cliente y presupuesto con un clic. |
+| **Proyectos** | Lista con buscador y filtros. Cada ficha reúne datos, etapas, pagos, presupuestos y correos enviados. |
+| **Ruta de trabajo** | Cada proyecto nace con sus etapas. Se renombran, reordenan y avanzan; el porcentaje, la etapa actual y el próximo hito salen de ellas. |
+| **Pagos** | Cada abono con fecha, monto y medio. El saldo y el estado de pago se calculan solos. |
+| **Escribirle al cliente** | Texto propuesto según el caso (avance, recordatorio de pago con el saldo real, mantención por vencer o mensaje libre), editable, por correo o WhatsApp. El avance se puede redactar con IA. |
+| **Clientes** | Datos de contacto, razón social y RUT, con sus proyectos, presupuestos y correos. |
+| **Presupuestos** | Presupuesto por ítems, con lo ya pagado y descuentos, IVA incluido o neto, vigencia, plazo, forma de pago y condiciones. PDF con la marca, envío por correo o enlace para WhatsApp, y cuándo el cliente lo abrió y lo aceptó. Se duplica para partir de uno anterior. |
 | **Catálogo de funciones** (`/admin/presupuestos/catalogo`) | Lo que Teo Labs ofrece, por categoría (sitio web, tienda y pagos, gestión, apps, integraciones, servicios), cada función con el detalle de lo que se hace y un valor sugerido. En el editor se buscan y se suman al presupuesto con un clic; un ítem escrito a mano se guarda en el catálogo para el próximo. |
 | **Avisos de vencimiento** | Cada día a las 9:00 revisa las mantenciones y le escribe al cliente 30 y 7 días antes y el día que vence. Cada aviso sale una sola vez y Teo Labs recibe el resumen del día. Se puede apagar por proyecto. |
+| **Ajustes** | Los datos para transferir que salen en el PDF y en el enlace de cada presupuesto. |
+| **Registro** | Los correos enviados a clientes y los errores del sitio, para marcarlos resueltos. |
 
 ---
 
@@ -82,7 +85,8 @@ WhatsApp. No muestra montos, notas internas ni estado de pago.
 
 Un enlace privado que llega por correo o WhatsApp: el detalle de cada ítem con lo pagado
 y lo que falta, el saldo, las condiciones, el PDF para descargar y un botón para aceptarlo.
-Al aceptar, Teo Labs recibe el aviso por correo. Sin el enlace, la página no existe.
+Al aceptar, Teo Labs recibe el aviso por correo, queda guardada una copia de lo aceptado y
+el presupuesto ya no se puede cambiar. Uno vencido no se acepta. Sin el enlace, la página no existe.
 
 ---
 
@@ -100,11 +104,14 @@ Al aceptar, Teo Labs recibe el aviso por correo. Sin el enlace, la página no ex
                      `leads` (la clave pública solo puede insertar, nunca leer)
                      y llega por correo al equipo.
         │
-  Proyecto      ──►  cerrado el trato, se crea en /admin con su cliente, monto y
-                     etapas por defecto en `projects` y `project_steps`.
+  Presupuesto   ──►  la solicitud se convierte en cliente y se le envía su
+                     presupuesto con un enlace privado para aceptarlo.
         │
-  Avance        ──►  el equipo mueve etapas y el porcentaje; "Reporte con IA"
-                     arma el mensaje y lo abre en WhatsApp con el link privado.
+  Proyecto      ──►  aceptado, pasa a ser un proyecto con su valor y sus etapas;
+                     cada pago que llega baja el saldo.
+        │
+  Avance        ──►  el equipo mueve las etapas y el porcentaje se calcula solo; el
+                     mensaje de avance sale por correo o WhatsApp con el link privado.
         │
   Seguimiento   ──►  el cliente abre /seguimiento/<id> y ve el avance en tiempo
                      real, sin pedir actualizaciones.
@@ -119,9 +126,8 @@ proyectos tienen RLS activo y ninguna política de lectura: la clave pública no
 leer nada. El panel y el seguimiento leen desde el servidor con la clave de servicio,
 que no sale nunca del servidor.
 
-**2. El panel tiene dos cerraduras.** La puerta de `/admin` pide la clave, y además cada
-acción del panel (crear, editar, mover etapas, generar el reporte) la vuelve a verificar
-por su cuenta. Si mañana cambia una ruta, los datos no quedan expuestos.
+**2. El panel tiene dos cerraduras.** La puerta de `/admin` exige una sesión firmada, y además
+cada pantalla y cada acción (crear, cobrar, enviar) la vuelve a verificar por su cuenta. Si mañana cambia una ruta, los datos no quedan expuestos.
 
 **3. La IA pública tiene freno.** El asesor de la portada acepta preguntas de hasta 500
 caracteres, 10 por hora por conexión y 300 al día en total. Nadie puede gastar la clave
@@ -165,7 +171,7 @@ cp .env.example .env   # Gemini, Supabase, clave del panel y correo
 ```
 
 **1. Base de datos.** Un proyecto de Supabase con las tablas de clientes, proyectos,
-etapas, solicitudes, registro de errores y frenos de uso, todas con RLS activo. El
+etapas, pagos, presupuestos, solicitudes, avisos, registro de errores y frenos de uso, todas con RLS activo. El
 esquema se aplica desde el SQL Editor de Supabase y no se publica en este repositorio.
 
 **2. Arrancar.**
@@ -191,7 +197,7 @@ src/
 │   ├── portafolio-web/        portafolio
 │   ├── demo/                  maquetas por rubro (noindex)
 │   ├── privacidad/ terminos/  legales
-│   ├── admin/                 panel: proyectos, acciones del servidor y diálogo de edición
+│   ├── admin/                 panel: ingreso, inicio, solicitudes, proyectos, clientes y registro
 │   ├── admin/presupuestos/    presupuestos: lista, editor, catálogo, PDF y vista previa
 │   ├── seguimiento/[id]/      página privada de avance para el cliente
 │   ├── presupuesto/[id]/      presupuesto del cliente: ver, descargar y aceptar
@@ -203,11 +209,12 @@ src/
 ├── components/
 │   ├── sections/              secciones de la portada, cotizador y asesor
 │   ├── layout/                cabecera, pie, cookies, Analytics, WhatsApp
+│   ├── panel/                 menú, formularios y listas del panel
 │   ├── demo/                  kit común de las demos
 │   └── ui/                    componentes base y firma InteractiveLogo
 ├── lib/                       Supabase, clave del panel, frenos, errores, correo, SEO
 ├── instrumentation.ts         errores del servidor al registro
-└── middleware.ts              clave de /admin
+└── middleware.ts              sesión de /admin
 
 public/                        logos de clientes y llms.txt
 ```
@@ -228,7 +235,8 @@ Cada push a `main` publica una versión nueva. Variables en el proyecto de Verce
 - `SUPABASE_SERVICE_ROLE_KEY` se usa solo en el servidor (`import 'server-only'`) y jamás
   lleva prefijo `NEXT_PUBLIC_`.
 - RLS activo en todas las tablas; la clave pública solo puede insertar solicitudes.
-- `/admin` con clave comparada en tiempo constante, verificada también en cada acción.
+- `/admin` con clave comparada en tiempo constante, freno de intentos por IP y sesión en cookie
+  firmada que el navegador no puede leer, verificada también en cada acción.
 - El seguimiento es público por diseño y se protege con un id UUID imposible de adivinar;
   no muestra datos comerciales.
 - El enlace del presupuesto lleva un token al azar; en la base se guarda solo su huella

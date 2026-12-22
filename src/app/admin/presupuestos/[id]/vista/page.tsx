@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { cargarPresupuesto } from '@/lib/presupuestos-datos';
+import { cargarPresupuesto, datosBancarios } from '@/lib/presupuestos-datos';
+import { exigirSesion } from '@/lib/admin-guard';
 import VistaPresupuesto from '@/components/presupuesto/vista-presupuesto';
 
 /** Vista previa desde el panel: igual a la del cliente, sin gastar su enlace. */
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: 'Vista del cliente', robots: { index:
 export const dynamic = 'force-dynamic';
 
 export default async function VistaPrevia({ params }: { params: Promise<{ id: string }> }) {
+  await exigirSesion();
   const { id } = await params;
   const pr = await cargarPresupuesto(id);
   if (!pr) notFound();
@@ -18,6 +20,7 @@ export default async function VistaPrevia({ params }: { params: Promise<{ id: st
         Vista previa del panel: así lo ve el cliente. El botón de aceptar solo funciona desde su enlace.
       </p>
       <VistaPresupuesto
+        banco={await datosBancarios()}
         pr={publico}
         urlPdf={`/admin/presupuestos/${id}/pdf`}
         accion={<span className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground opacity-60">Aceptar presupuesto</span>}

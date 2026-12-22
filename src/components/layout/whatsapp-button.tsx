@@ -44,7 +44,8 @@ export default function WhatsAppButton() {
   // clinica, la boutique). Ahi el contacto con Teo Labs va en la franja de
   // arriba ("Quiero uno asi").
   const pathname = usePathname();
-  if (pathname?.startsWith('/demo')) return null;
+  // En el panel seria un boton para escribirnos a nosotros mismos.
+  if (pathname?.startsWith('/demo') || pathname?.startsWith('/admin')) return null;
 
   return (
     // En la home, bajo md, la barra fija (MobileCta) ya trae WhatsApp: el

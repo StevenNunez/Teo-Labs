@@ -3,31 +3,17 @@ import 'server-only';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { correoConfigurado, enviarCorreo } from '@/lib/correo';
 import { correoTeoLabs, TEO_LABS } from '@/lib/correo-plantilla';
+import { TIPO_AVISO, type TipoAviso } from '@/lib/avisos-tipos';
 import { SITE_URL } from '@/lib/site-url';
-import { fechaCorta, pesos } from '@/lib/presupuestos';
+import { diasEntre, fechaCorta, hoyEnChile } from '@/lib/fechas';
+import { pesos } from '@/lib/presupuestos';
+import { saldoDe, type ProjectWithClient } from '@/lib/admin-types';
 
 /**
  * Los correos que Teo Labs le manda a sus clientes, y su registro (tabla
  * `avisos`). Toda copia va a hola@teolabs.app, asi queda la constancia en la
  * casilla ademas del panel.
  */
-
-export type TipoAviso =
-  | 'presupuesto'
-  | 'recordatorio_pago'
-  | 'recordatorio_mantencion'
-  | 'avance'
-  | 'libre'
-  | 'vencimiento';
-
-export const TIPO_AVISO: Record<TipoAviso, string> = {
-  presupuesto: 'Presupuesto',
-  recordatorio_pago: 'Recordatorio de pago',
-  recordatorio_mantencion: 'Mantención por vencer',
-  avance: 'Avance del proyecto',
-  libre: 'Mensaje',
-  vencimiento: 'Aviso automático de vencimiento',
-};
 
 const COPIA = () => process.env.AVISO_ERRORES_A?.trim() || TEO_LABS.correo;
 
@@ -48,33 +34,44 @@ export async function registrarAviso(a: {
 
 /* ── Recordatorio manual desde el panel ─────────────────────────────────── */
 
-export interface ProyectoParaAviso {
-  id: string;
-  name: string;
-  progress: number;
-  current_step: string | null;
-  next_milestone: string | null;
-  maintenance_until: string | null;
-  amount_clp: number | null;
-  payment: 'pending' | 'partial' | 'paid';
-  client: { id: string; name: string; contact_name: string | null; email: string | null } | null;
-}
+export type ProyectoParaAviso = Pick<
+  ProjectWithClient,
+  'id' | 'name' | 'progress' | 'current_step' | 'next_milestone' | 'maintenance_until' | 'amount_clp' | 'payment' | 'pagado' | 'client'
+>;
 
-const saludo = (p: ProyectoParaAviso) => `Hola${p.client?.contact_name ? ` ${p.client.contact_name.split(' ')[0]}` : ''},`;
+export type TipoManual = Exclude<TipoAviso, 'presupuesto' | 'vencimiento'>;
+
+const saludo = (p: Pick<ProyectoParaAviso, 'client'>) =>
+  `Hola${p.client?.contact_name ? ` ${p.client.contact_name.split(' ')[0]}` : ''},`;
 
 /** El texto que propone el panel para cada tipo; la persona lo puede editar antes de enviar. */
-export function borradorDeAviso(tipo: Exclude<TipoAviso, 'presupuesto' | 'vencimiento'>, p: ProyectoParaAviso) {
+export function borradorDeAviso(tipo: TipoManual, p: ProyectoParaAviso) {
   switch (tipo) {
-    case 'recordatorio_pago':
+    case 'recordatorio_pago': {
+      const saldo = saldoDe(p);
+      const cuanto =
+        saldo && p.pagado
+          ? `quedan ${pesos(saldo)} por pagar de "${p.name}" (valor total ${pesos(p.amount_clp!)}, ya recibimos ${pesos(p.pagado)})`
+          : saldo
+            ? `el pago de "${p.name}", por ${pesos(saldo)}, está pendiente`
+            : `hay un pago pendiente de "${p.name}"`;
       return {
         asunto: `Recordatorio de pago · ${p.name}`,
-        mensaje: `${saludo(p)}\n\nTe escribimos para recordarte que el pago de "${p.name}"${p.amount_clp ? ` (${pesos(p.amount_clp)})` : ''} se encuentra ${p.payment === 'partial' ? 'con un saldo pendiente' : 'pendiente'}.\n\nSi ya lo realizaste, por favor responde este correo con el comprobante y lo dejamos registrado. ¡Gracias!`,
+        mensaje: `${saludo(p)}\n\nTe escribimos para recordarte que ${cuanto}.\n\nSi ya lo realizaste, por favor responde este mensaje con el comprobante y lo dejamos registrado. ¡Gracias!`,
       };
-    case 'recordatorio_mantencion':
+    }
+    case 'recordatorio_mantencion': {
+      const hasta = p.maintenance_until;
+      const vence = !hasta
+        ? 'está por renovarse'
+        : hasta < hoyEnChile()
+          ? `venció el ${fechaCorta(hasta)}`
+          : `vence el ${fechaCorta(hasta)}`;
       return {
-        asunto: `Tu mantención de ${p.name} vence el ${fechaCorta(p.maintenance_until)}`,
-        mensaje: `${saludo(p)}\n\nLa mantención anual de "${p.name}" vence el ${fechaCorta(p.maintenance_until)}. La mantención cubre las actualizaciones de seguridad, el respaldo y el soporte ante fallas, para que tu sitio siga funcionando sin sorpresas.\n\nResponde este correo y te enviamos los datos para renovarla.`,
+        asunto: `Tu mantención de ${p.name} ${vence}`,
+        mensaje: `${saludo(p)}\n\nLa mantención anual de "${p.name}" ${vence}. La mantención cubre las actualizaciones de seguridad, el respaldo y el soporte ante fallas, para que tu sitio siga funcionando sin sorpresas.\n\nResponde este mensaje y te enviamos los datos para renovarla.`,
       };
+    }
     case 'avance':
       return {
         asunto: `Avance de ${p.name}: ${p.progress}%`,
@@ -86,7 +83,7 @@ export function borradorDeAviso(tipo: Exclude<TipoAviso, 'presupuesto' | 'vencim
 }
 
 export async function enviarAvisoDeProyecto(d: {
-  tipo: Exclude<TipoAviso, 'presupuesto' | 'vencimiento'>;
+  tipo: TipoManual;
   proyecto: ProyectoParaAviso;
   para: string;
   asunto: string;
@@ -94,15 +91,19 @@ export async function enviarAvisoDeProyecto(d: {
 }) {
   if (!correoConfigurado()) throw new Error('Falta configurar el correo (EMAIL_USER y EMAIL_PASS).');
   const p = d.proyecto;
+  const saldo = saldoDe(p);
   const destacado =
-    d.tipo === 'recordatorio_pago' && p.amount_clp
-      ? { rotulo: p.payment === 'partial' ? 'Valor del proyecto (con abono)' : 'Monto pendiente', valor: pesos(p.amount_clp) }
+    d.tipo === 'recordatorio_pago' && saldo
+      ? { rotulo: 'Saldo por pagar', valor: pesos(saldo) }
       : d.tipo === 'recordatorio_mantencion' && p.maintenance_until
-        ? { rotulo: 'La mantención vence el', valor: fechaCorta(p.maintenance_until) }
+        ? { rotulo: p.maintenance_until < hoyEnChile() ? 'La mantención venció el' : 'La mantención vence el', valor: fechaCorta(p.maintenance_until) }
         : d.tipo === 'avance'
           ? { rotulo: 'Avance', valor: `${p.progress}%` }
           : undefined;
   const datos: [string, string][] = [];
+  if (d.tipo === 'recordatorio_pago' && saldo && p.pagado) {
+    datos.push(['Valor total', pesos(p.amount_clp!)], ['Ya pagado', pesos(p.pagado)]);
+  }
   if (d.tipo === 'avance' && p.current_step) datos.push(['Etapa actual', p.current_step]);
   if (d.tipo === 'avance' && p.next_milestone) datos.push(['Lo que viene', p.next_milestone]);
 
@@ -128,14 +129,16 @@ export async function enviarAvisoDeProyecto(d: {
 
 /* ── Avisos automaticos de vencimiento (tarea diaria) ───────────────────── */
 
-/** Dias antes del vencimiento en que sale el aviso. 0 = el mismo dia. */
-export const DIAS_DE_AVISO = [30, 7, 0] as const;
-
-const hoyEnChile = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
-
-const diasEntre = (desde: string, hasta: string) =>
-  Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000);
+/**
+ * Que aviso le toca a una mantencion a la que le quedan `dias`: el de 30, el de
+ * 7 o el del vencimiento. Son tramos y no dias exactos: si un envio falla (o la
+ * tarea no corre un dia), al dia siguiente se intenta de nuevo. Una semana
+ * despues de vencer ya no insiste; queda en la lista de pendientes del panel.
+ */
+export function tramoDeAviso(dias: number): 30 | 7 | 0 | null {
+  if (dias > 30 || dias < -7) return null;
+  return dias > 7 ? 30 : dias > 0 ? 7 : 0;
+}
 
 export interface ResultadoAvisos {
   revisados: number;
@@ -144,35 +147,49 @@ export interface ResultadoAvisos {
 }
 
 /**
- * Revisa las mantenciones y avisa al cliente 30 y 7 dias antes y el dia del
- * vencimiento. Cada aviso tiene una clave unica (proyecto + fecha + dias): si
- * la tarea corre dos veces, el segundo intento choca con la clave y no repite.
+ * Revisa las mantenciones y avisa al cliente un mes antes, una semana antes y
+ * al vencer. Cada aviso tiene una clave unica (proyecto + fecha + tramo): una
+ * vez enviado, los dias siguientes del mismo tramo chocan con la clave.
  * Al final manda a Teo Labs un resumen con lo enviado y lo que no se pudo.
  */
 export async function revisarVencimientos({ enviar }: { enviar: boolean }): Promise<ResultadoAvisos> {
   const r: ResultadoAvisos = { revisados: 0, enviados: [], omitidos: [] };
   if (!supabaseAdmin) return r;
 
+  // Una reserva que quedo a medias (la tarea se corto antes de enviar) dejaria
+  // ese aviso bloqueado para siempre.
+  if (enviar) {
+    await supabaseAdmin
+      .from('avisos')
+      .delete()
+      .eq('automatico', true)
+      .eq('asunto', '(enviando)')
+      .lt('created_at', new Date(Date.now() - 3_600_000).toISOString());
+  }
+
   const hoy = hoyEnChile();
   const { data, error } = await supabaseAdmin
     .from('projects')
-    .select('id, name, progress, current_step, next_milestone, maintenance_until, amount_clp, payment, avisos_automaticos, client:clients(id, name, contact_name, email)')
+    .select('id, name, maintenance_until, avisos_automaticos, client:clients(id, name, contact_name, email)')
     .not('maintenance_until', 'is', null);
   if (error) throw new Error(error.message);
 
-  for (const fila of (data ?? []) as unknown as (ProyectoParaAviso & { avisos_automaticos: boolean })[]) {
+  for (const fila of (data ?? []) as unknown as Pick<ProjectWithClient, 'id' | 'name' | 'maintenance_until' | 'avisos_automaticos' | 'client'>[]) {
     r.revisados++;
     const dias = diasEntre(hoy, fila.maintenance_until!);
-    if (!(DIAS_DE_AVISO as readonly number[]).includes(dias)) continue;
+    const tramo = tramoDeAviso(dias);
+    if (tramo === null) continue;
+    // Lo que no se puede enviar se informa un dia por tramo, no todos los dias.
+    const primerDia = dias === tramo;
     if (!fila.avisos_automaticos) {
-      r.omitidos.push({ proyecto: fila.name, motivo: 'avisos automáticos apagados' });
+      if (primerDia) r.omitidos.push({ proyecto: fila.name, motivo: 'avisos automáticos apagados' });
       continue;
     }
     if (!fila.client?.email) {
-      r.omitidos.push({ proyecto: fila.name, motivo: 'el cliente no tiene correo' });
+      if (primerDia) r.omitidos.push({ proyecto: fila.name, motivo: 'el cliente no tiene correo' });
       continue;
     }
-    const clave = `vencimiento:${fila.id}:${fila.maintenance_until}:${dias}`;
+    const clave = `vencimiento:${fila.id}:${fila.maintenance_until}:${tramo}`;
     if (!enviar) {
       r.enviados.push({ proyecto: fila.name, para: fila.client.email, dias });
       continue;
@@ -187,9 +204,13 @@ export async function revisarVencimientos({ enviar }: { enviar: boolean }): Prom
       asunto: '(enviando)',
       clave,
     });
-    if (dup) continue;
+    if (dup) {
+      if (dup.code !== '23505') r.omitidos.push({ proyecto: fila.name, motivo: `no se pudo registrar: ${dup.message}` });
+      continue;
+    }
 
-    const cuando = dias === 0 ? 'vence hoy' : `vence en ${dias} días`;
+    const cuando =
+      dias < 0 ? 'ya venció' : dias === 0 ? 'vence hoy' : dias === 1 ? 'vence mañana' : `vence en ${dias} días`;
     const asunto = `Tu mantención de ${fila.name} ${cuando}`;
     const mensaje = `${saludo(fila)}\n\nTe avisamos que la mantención anual de "${fila.name}" ${cuando}, el ${fechaCorta(fila.maintenance_until)}.\n\nLa mantención cubre las actualizaciones de seguridad, el respaldo y el soporte ante fallas. Responde este correo y te enviamos los datos para renovarla.`;
     const { html, texto } = correoTeoLabs({
@@ -197,7 +218,7 @@ export async function revisarVencimientos({ enviar }: { enviar: boolean }): Prom
       etiqueta: 'Aviso de vencimiento',
       titulo: fila.name,
       subtitulo: fila.client.name ? `Para ${fila.client.name}` : undefined,
-      destacado: { rotulo: dias === 0 ? 'Vence hoy' : `Faltan ${dias} días`, valor: fechaCorta(fila.maintenance_until) },
+      destacado: { rotulo: dias < 0 ? 'Venció el' : dias === 0 ? 'Vence hoy' : `Falta${dias === 1 ? '' : 'n'} ${dias} día${dias === 1 ? '' : 's'}`, valor: fechaCorta(fila.maintenance_until) },
       mensaje,
       boton: { texto: 'Ver el proyecto', url: `${SITE_URL}/seguimiento/${fila.id}` },
     });
@@ -214,7 +235,7 @@ export async function revisarVencimientos({ enviar }: { enviar: boolean }): Prom
 
   if (enviar && (r.enviados.length || r.omitidos.length) && correoConfigurado()) {
     const lineas = [
-      ...r.enviados.map((e) => `• Enviado a ${e.para}: ${e.proyecto} (${e.dias === 0 ? 'vence hoy' : `faltan ${e.dias} días`})`),
+      ...r.enviados.map((e) => `• Enviado a ${e.para}: ${e.proyecto} (${e.dias < 0 ? 'ya venció' : e.dias === 0 ? 'vence hoy' : `faltan ${e.dias} días`})`),
       ...r.omitidos.map((o) => `• No enviado: ${o.proyecto} — ${o.motivo}`),
     ];
     const { html, texto } = correoTeoLabs({

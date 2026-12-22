@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
+import { usePathname } from 'next/navigation';
 
 /**
  * Google Analytics 4, con consentimiento.
@@ -21,6 +22,12 @@ import Script from 'next/script';
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
+/**
+ * Paginas privadas: aca no se mide ni se pide permiso. El enlace del
+ * presupuesto lleva su llave en la direccion, y Analytics la guardaria entera.
+ */
+export const esPaginaPrivada = (ruta: string | null) => /^\/(admin|presupuesto|seguimiento)(\/|$)/.test(ruta ?? '');
+
 export const CONSENT_KEY = 'cookie-consent';
 export const CONSENT_EVENT = 'teolabs:cookie-consent';
 
@@ -33,6 +40,7 @@ export function track(name: string, params?: Record<string, unknown>) {
 
 export default function Analytics() {
   const [granted, setGranted] = useState(false);
+  const privada = esPaginaPrivada(usePathname());
 
   useEffect(() => {
     const read = () => {
@@ -48,7 +56,7 @@ export default function Analytics() {
     return () => window.removeEventListener(CONSENT_EVENT, read);
   }, []);
 
-  if (!GA_ID || !granted) return null;
+  if (!GA_ID || !granted || privada) return null;
 
   return (
     <>

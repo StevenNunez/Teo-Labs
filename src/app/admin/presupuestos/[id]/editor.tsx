@@ -9,8 +9,10 @@ import {
   BookmarkPlus,
   Check,
   Copy,
+  CopyPlus,
   Download,
   Eye,
+  FolderKanban,
   Link2,
   Mail,
   Plus,
@@ -19,6 +21,9 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Campo, selectCls } from '@/components/panel/ui';
+import { BotonConfirmar, MontoInput, useAvisoSinGuardar } from '@/components/panel/formularios';
+import { conPuntos, enlaceWhatsapp, leerMonto } from '@/lib/montos';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,24 +51,40 @@ import {
   type FuncionCatalogo,
   type PresupuestoCompleto,
 } from '@/lib/presupuestos';
-import { cambiarEstado, enviarPresupuesto, guardarPresupuesto, nuevoEnlace } from '../actions';
+import { crearProyectoDesdePresupuesto } from '../../actions';
+import {
+  cambiarEstado,
+  duplicarPresupuesto,
+  eliminarPresupuesto,
+  enviarPresupuesto,
+  guardarPresupuesto,
+  nuevoEnlace,
+} from '../actions';
 import { DialogoFuncion, SelectorDeCatalogo, type BorradorFuncion } from '../catalogo-ui';
 
 type Item = { clave: string; titulo: string; detalle: string; monto: string; pagado: boolean };
+type DatosCliente = { razon_social: string; rut: string; contact_name: string; email: string; whatsapp: string };
+
+const datosDe = (c: ClienteDePresupuesto | null | undefined): DatosCliente => ({
+  razon_social: c?.razon_social ?? '',
+  rut: c?.rut ?? '',
+  contact_name: c?.contact_name ?? '',
+  email: c?.email ?? '',
+  whatsapp: c?.whatsapp ?? '',
+});
+
+/** Textos por defecto de un presupuesto nuevo: concretos, para no dejar cabos sueltos. */
+const FORMA_PAGO_BASE =
+  '50 % al aceptar y 50 % en la puesta en marcha, o a los 15 días del anticipo si esta se retrasa por falta de datos del cliente. Por transferencia bancaria.';
+const CONDICIONES_BASE = [
+  'Hosting incluido para el volumen inicial. Si el crecimiento requiere un plan mayor, se informará el costo antes de contratarlo.',
+  'Incluye 30 días de soporte ante fallas desde la puesta en marcha. La mantención anual (actualizaciones, respaldos y soporte) es opcional, desde $75.000 al año.',
+  'Cambios o funciones nuevas que no estén en este detalle se cotizan aparte antes de hacerlos.',
+].join('\n');
 
 const claveNueva = () => Math.random().toString(36).slice(2);
-const selectCls =
-  'flex h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
-function Campo({ etiqueta, ayuda, children }: { etiqueta: string; ayuda?: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium">{etiqueta}</span>
-      {children}
-      {ayuda && <span className="block text-xs text-muted-foreground">{ayuda}</span>}
-    </label>
-  );
-}
+/** Lo escrito en un monto, como numero. Vacio o a medio escribir cuenta como 0. */
+const numero = (v: string) => leerMonto(v) ?? 0;
 
 export default function Editor({
   inicial,
@@ -72,6 +93,8 @@ export default function Editor({
   proyectos,
   vigenciaPorDefecto,
   catalogo,
+  clienteInicial = '',
+  proyectoInicial = '',
 }: {
   inicial: PresupuestoCompleto | null;
   tieneEnlace: boolean;
@@ -79,34 +102,41 @@ export default function Editor({
   proyectos: { id: string; name: string; client_id: string }[];
   vigenciaPorDefecto: string;
   catalogo: FuncionCatalogo[];
+  /** Para uno nuevo que parte desde la ficha de un cliente o proyecto. */
+  clienteInicial?: string;
+  proyectoInicial?: string;
 }) {
   const router = useRouter();
   const { toast } = useToast();
   const [pendiente, iniciar] = useTransition();
 
-  const [clientId, setClientId] = useState(inicial?.client_id ?? '');
-  const [projectId, setProjectId] = useState(inicial?.project_id ?? '');
+  const [clientId, setClientId] = useState(inicial?.client_id ?? clienteInicial);
+  const [projectId, setProjectId] = useState(inicial?.project_id ?? proyectoInicial);
   const [titulo, setTitulo] = useState(inicial?.titulo ?? '');
   const [introduccion, setIntroduccion] = useState(inicial?.introduccion ?? '');
-  const [impuesto, setImpuesto] = useState<Impuesto>(inicial?.impuesto ?? 'ninguno');
+  const [impuesto, setImpuesto] = useState<Impuesto>(inicial?.impuesto ?? 'mas_iva');
   const [validoHasta, setValidoHasta] = useState(inicial?.valido_hasta ?? vigenciaPorDefecto);
   const [plazo, setPlazo] = useState(inicial?.plazo ?? '');
-  const [formaPago, setFormaPago] = useState(
-    inicial?.forma_pago ?? '50 % al aceptar y 50 % contra entrega, por transferencia bancaria.',
+  const [formaPago, setFormaPago] = useState(inicial ? (inicial.forma_pago ?? '') : FORMA_PAGO_BASE);
+  const [condiciones, setCondiciones] = useState(inicial ? (inicial.condiciones ?? '') : CONDICIONES_BASE);
+  const [datosCliente, setDatosCliente] = useState<DatosCliente>(
+    datosDe(clientes.find((c) => c.id === clientId) ?? inicial?.cliente),
   );
-  const [condiciones, setCondiciones] = useState(inicial?.condiciones ?? '');
   const [items, setItems] = useState<Item[]>(
     inicial?.items.length
       ? inicial.items.map((i) => ({
           clave: claveNueva(),
           titulo: i.titulo,
           detalle: i.detalle ?? '',
-          monto: String(i.monto),
+          monto: conPuntos(String(i.monto), true),
           pagado: i.pagado,
         }))
       : [{ clave: claveNueva(), titulo: '', detalle: '', monto: '', pagado: false }],
   );
   const [cambios, setCambios] = useState(false);
+  useAvisoSinGuardar(cambios && !pendiente);
+  /** Lo aceptado no se cambia: es lo que el cliente aprobo. */
+  const bloqueado = inicial?.estado === 'aceptado';
   const [envio, setEnvio] = useState<{ abierto: boolean; para: string; mensaje: string }>({
     abierto: false,
     para: '',
@@ -123,7 +153,7 @@ export default function Editor({
       clave: claveNueva(),
       titulo: f.titulo,
       detalle: f.detalle ?? '',
-      monto: String(f.monto),
+      monto: conPuntos(String(f.monto)),
       pagado: false,
     }));
     // Las filas en blanco no se quedan colgando entre los items del catalogo.
@@ -138,7 +168,7 @@ export default function Editor({
       categoria: existente?.categoria ?? categorias[0] ?? 'Sitio web',
       titulo: it.titulo.trim(),
       detalle: it.detalle.trim(),
-      monto: String(Math.max(0, Number(it.monto) || 0)),
+      monto: conPuntos(String(Math.max(0, numero(it.monto)))),
     });
   };
 
@@ -148,9 +178,13 @@ export default function Editor({
   };
 
   const cliente = clientes.find((c) => c.id === clientId) ?? null;
+  const setDato = (k: keyof DatosCliente, v: string) => {
+    setDatosCliente((d) => ({ ...d, [k]: v }));
+    setCambios(true);
+  };
   const proyectosDelCliente = proyectos.filter((p) => !clientId || p.client_id === clientId);
   const totales = useMemo(
-    () => calcularTotales(items.map((i) => ({ monto: Number(i.monto) || 0, pagado: i.pagado })), impuesto),
+    () => calcularTotales(items.map((i) => ({ monto: numero(i.monto), pagado: i.pagado })), impuesto),
     [items, impuesto],
   );
 
@@ -180,10 +214,11 @@ export default function Editor({
     plazo,
     forma_pago: formaPago,
     condiciones,
+    cliente: clientId ? datosCliente : null,
     items: items.map((i) => ({
       titulo: i.titulo,
       detalle: i.detalle,
-      monto: Number(String(i.monto).replace(/[^\d-]/g, '')) || 0,
+      monto: i.monto,
       pagado: i.pagado,
     })),
   });
@@ -207,10 +242,10 @@ export default function Editor({
     });
 
   const abrirEnvio = () => {
-    const nombre = cliente?.contact_name?.split(' ')[0];
+    const nombre = datosCliente.contact_name.trim().split(' ')[0];
     setEnvio({
       abierto: true,
-      para: cliente?.email ?? '',
+      para: datosCliente.email.trim(),
       mensaje: `Hola${nombre ? ` ${nombre}` : ''},\n\nTe envío el presupuesto "${titulo}" con el detalle de cada ítem.\n\nDesde el botón de abajo lo puedes revisar y aceptar; el PDF también va adjunto. Cualquier duda, me respondes este correo.\n\n¡Saludos!`,
     });
   };
@@ -249,23 +284,39 @@ export default function Editor({
   const estado = (e: EstadoPresupuesto) =>
     iniciar(async () => {
       const r = await cambiarEstado({ id: inicial!.id, estado: e });
-      if (!r.ok) toast({ variant: 'destructive', title: 'Error', description: r.message });
-      else router.refresh();
+      if (!r.ok) {
+        toast({ variant: 'destructive', title: 'No se cambió', description: r.message });
+        return;
+      }
+      setEnlace(null);
+      toast({ title: `Quedó como ${ESTADO_PRESUPUESTO[e].toLowerCase()}` });
+    });
+
+  /** Acciones que terminan en otra pagina. */
+  const irA = (accion: () => Promise<{ ok: true; id?: string } | { ok: false; message: string }>, listo: string, ruta: (id: string) => string) =>
+    iniciar(async () => {
+      const r = await accion();
+      if (!r.ok) {
+        toast({ variant: 'destructive', title: 'No se pudo', description: r.message });
+        return;
+      }
+      toast({ title: listo });
+      router.push(ruta(r.id ?? ''));
     });
 
   const whatsapp = (url: string) => {
-    const tel = cliente?.whatsapp?.replace(/[^\d]/g, '') ?? '';
-    const texto = `Hola${cliente?.contact_name ? ` ${cliente.contact_name.split(' ')[0]}` : ''}, te comparto el presupuesto "${titulo}". Lo puedes revisar y aceptar aquí: ${url}`;
-    return `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+    const contacto = datosCliente.contact_name.trim();
+    const texto = `Hola${contacto ? ` ${contacto.split(' ')[0]}` : ''}, te comparto el presupuesto "${titulo}". Lo puedes revisar y aceptar aquí: ${url}`;
+    return enlaceWhatsapp(datosCliente.whatsapp, texto);
   };
 
   return (
-    <div className="mt-3 space-y-6">
+    <div className="space-y-6">
       {/* Encabezado */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-bold font-headline">
               {inicial ? numeroPresupuesto(inicial.numero) : 'Nuevo presupuesto'}
             </h1>
             {inicial && <Badge className={COLOR_ESTADO[inicial.estado]}>{ESTADO_PRESUPUESTO[inicial.estado]}</Badge>}
@@ -278,38 +329,76 @@ export default function Editor({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => guardar()} disabled={pendiente} variant={cambios ? 'default' : 'outline'} className="rounded-xl">
-            <Save className="h-4 w-4 mr-2" /> {cambios || !inicial ? 'Guardar' : 'Guardado'}
-          </Button>
+        <div className="flex flex-wrap gap-2 xl:shrink-0">
+          {!bloqueado && (
+            <Button
+              onClick={() => guardar()}
+              disabled={pendiente || (Boolean(inicial) && !cambios)}
+              variant={cambios || !inicial ? 'default' : 'outline'}
+              className="h-11 rounded-xl"
+            >
+              <Save /> {cambios || !inicial ? 'Guardar' : 'Guardado'}
+            </Button>
+          )}
           {inicial && (
             <>
-              <Button asChild variant="outline" className="rounded-xl" disabled={cambios}>
-                <a href={`/admin/presupuestos/${inicial.id}/pdf`} target="_blank" rel="noopener noreferrer">
-                  <Download className="h-4 w-4 mr-2" /> PDF
-                </a>
-              </Button>
-              <Button asChild variant="outline" className="rounded-xl">
+              {cambios ? (
+                <Button variant="outline" className="h-11 rounded-xl bg-card" disabled title="Guarda para descargar la última versión">
+                  <Download /> PDF
+                </Button>
+              ) : (
+                <Button asChild variant="outline" className="h-11 rounded-xl bg-card">
+                  <a href={`/admin/presupuestos/${inicial.id}/pdf`} target="_blank" rel="noopener noreferrer">
+                    <Download /> PDF
+                  </a>
+                </Button>
+              )}
+              <Button asChild variant="outline" className="h-11 rounded-xl bg-card">
                 <a href={`/admin/presupuestos/${inicial.id}/vista`} target="_blank" rel="noopener noreferrer">
-                  <Eye className="h-4 w-4 mr-2" /> Como lo ve el cliente
+                  <Eye /> Como lo ve el cliente
                 </a>
               </Button>
-              <Button onClick={abrirEnvio} disabled={pendiente} className="rounded-xl">
-                <Mail className="h-4 w-4 mr-2" /> Enviar por correo
+              <Button onClick={abrirEnvio} disabled={pendiente} variant={cambios ? 'outline' : 'default'} className="h-11 rounded-xl">
+                <Mail /> Enviar por correo
               </Button>
             </>
           )}
         </div>
       </div>
       {cambios && inicial && (
-        <p className="text-xs text-amber-600">Hay cambios sin guardar: el PDF y la vista del cliente muestran la última versión guardada.</p>
+        <p className="text-sm text-amber-700 dark:text-amber-400">Hay cambios sin guardar: la vista del cliente muestra la última versión guardada.</p>
+      )}
+      {bloqueado && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-green-600/30 bg-green-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm">
+            <strong className="font-semibold">Aceptado el {fechaCorta(inicial?.aceptado_at)}.</strong> Ya no se puede cambiar. Si hay algo nuevo que cobrar, duplícalo y envía otra versión.
+          </p>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {!inicial?.project_id && (
+              <Button
+                className="h-11 rounded-xl"
+                disabled={pendiente || !inicial?.client_id}
+                onClick={() => irA(() => crearProyectoDesdePresupuesto(inicial!.id), 'Proyecto creado', (id) => `/admin/proyectos/${id}`)}
+              >
+                <FolderKanban /> Crear proyecto
+              </Button>
+            )}
+            {inicial?.project_id && (
+              <Button asChild variant="outline" className="h-11 rounded-xl bg-card">
+                <a href={`/admin/proyectos/${inicial.project_id}`}>
+                  <FolderKanban /> Ver proyecto
+                </a>
+              </Button>
+            )}
+          </div>
+        </div>
       )}
 
       {enlace && (
         <Card className="rounded-2xl border-green-200 bg-green-500/5">
           <CardContent className="p-4 space-y-3">
             <p className="text-sm font-medium">
-              Enlace privado del cliente. Cualquier enlace anterior de este presupuesto dejó de funcionar.
+              Enlace privado del cliente. Cópialo ahora: por seguridad no se vuelve a mostrar, y los anteriores dejaron de funcionar.
             </p>
             <div className="flex flex-col sm:flex-row gap-2">
               <Input readOnly value={enlace} className="font-mono text-xs rounded-xl" />
@@ -318,7 +407,7 @@ export default function Editor({
                 className="rounded-xl"
                 onClick={() => navigator.clipboard.writeText(enlace).then(() => toast({ title: 'Enlace copiado' }))}
               >
-                <Copy className="h-4 w-4 mr-2" /> Copiar
+                <Copy className="h-4 w-4" /> Copiar
               </Button>
               <Button asChild className="rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-white">
                 <a href={whatsapp(enlace)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -328,18 +417,20 @@ export default function Editor({
         </Card>
       )}
 
+      <fieldset disabled={bloqueado} className="min-w-0 space-y-6">
       {/* Cliente y titulo */}
       <Card className="rounded-2xl border-border/50 shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg font-headline">Para quién y qué</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <Campo etiqueta="Cliente" ayuda={cliente?.email ? `Correo: ${cliente.email}` : 'El cliente se crea desde el Centro de Mandos, con su proyecto.'}>
+          <Campo etiqueta="Cliente" ayuda={<>¿No está? <a href="/admin/clientes/nuevo" className="text-primary underline underline-offset-2">Crea el cliente</a>.</>}>
             <select
               className={selectCls}
               value={clientId}
               onChange={(e) => {
                 marcar(setClientId)(e.target.value);
+                setDatosCliente(datosDe(clientes.find((c) => c.id === e.target.value)));
                 setProjectId('');
               }}
             >
@@ -361,6 +452,33 @@ export default function Editor({
               ))}
             </select>
           </Campo>
+          {clientId && (
+            <div className="md:col-span-2 rounded-2xl border border-dashed p-4 space-y-3">
+              <div>
+                <p className="text-sm font-medium">Datos del cliente en el presupuesto</p>
+                <p className="text-xs text-muted-foreground">
+                  Salen en el PDF y en la firma; se guardan en la ficha de {cliente?.name ?? 'el cliente'} para los próximos.
+                </p>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Campo etiqueta="Razón social">
+                  <Input className="rounded-xl" placeholder="Ej: Inversiones Inka SpA" value={datosCliente.razon_social} onChange={(e) => setDato('razon_social', e.target.value)} />
+                </Campo>
+                <Campo etiqueta="RUT">
+                  <Input className="rounded-xl" placeholder="76.123.456-7" value={datosCliente.rut} onChange={(e) => setDato('rut', e.target.value)} />
+                </Campo>
+                <Campo etiqueta="Contacto">
+                  <Input className="rounded-xl" placeholder="Nombre de quien recibe" value={datosCliente.contact_name} onChange={(e) => setDato('contact_name', e.target.value)} />
+                </Campo>
+                <Campo etiqueta="Correo">
+                  <Input type="email" className="rounded-xl" value={datosCliente.email} onChange={(e) => setDato('email', e.target.value)} />
+                </Campo>
+                <Campo etiqueta="WhatsApp">
+                  <Input className="rounded-xl" placeholder="+56 9 …" value={datosCliente.whatsapp} onChange={(e) => setDato('whatsapp', e.target.value)} />
+                </Campo>
+              </div>
+            </div>
+          )}
           <div className="md:col-span-2">
             <Campo etiqueta="Título">
               <Input
@@ -396,17 +514,19 @@ export default function Editor({
                 <span className="mt-2.5 text-sm font-bold text-muted-foreground w-5">{i + 1}</span>
                 <div className="flex-1 grid gap-3 md:grid-cols-[1fr_160px]">
                   <Input
-                    className="rounded-xl font-medium"
+                    className="h-11 rounded-xl font-medium"
+                    aria-label={`Título del ítem ${i + 1}`}
                     placeholder="Título del ítem"
                     value={it.titulo}
                     onChange={(e) => setItem(it.clave, { titulo: e.target.value })}
                   />
-                  <Input
-                    className="rounded-xl text-right font-bold"
-                    inputMode="numeric"
-                    placeholder="$ 0"
-                    value={it.monto}
-                    onChange={(e) => setItem(it.clave, { monto: e.target.value.replace(/[^\d-]/g, '') })}
+                  <MontoInput
+                    negativo
+                    aria-label={`Monto del ítem ${i + 1}`}
+                    className="text-right font-bold"
+                    placeholder="0"
+                    valor={it.monto}
+                    onCambio={(monto) => setItem(it.clave, { monto })}
                   />
                   <Textarea
                     className="rounded-xl md:col-span-2 min-h-[70px] text-sm"
@@ -466,7 +586,7 @@ export default function Editor({
           ))}
           <div className="grid gap-2 sm:grid-cols-2">
             <Button variant="outline" className="rounded-xl border-primary/40 text-primary hover:bg-primary/5" onClick={() => setSelector(true)}>
-              <BookMarked className="h-4 w-4 mr-2" /> Agregar desde el catálogo
+              <BookMarked className="h-4 w-4" /> Agregar desde el catálogo
             </Button>
             <Button
               variant="outline"
@@ -476,7 +596,7 @@ export default function Editor({
                 setCambios(true);
               }}
             >
-              <Plus className="h-4 w-4 mr-2" /> Ítem en blanco
+              <Plus className="h-4 w-4" /> Ítem en blanco
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -490,7 +610,7 @@ export default function Editor({
           <div className="ml-auto max-w-sm space-y-1.5 pt-2 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Valor total</span><span>{pesos(totales.total)}</span></div>
             {totales.pagado !== 0 && (
-              <div className="flex justify-between text-green-600"><span>Ya pagado</span><span>-{pesos(totales.pagado)}</span></div>
+              <div className="flex justify-between text-green-700 dark:text-green-400"><span>Ya pagado</span><span>{pesos(-totales.pagado)}</span></div>
             )}
             {impuesto === 'mas_iva' && (
               <div className="flex justify-between"><span className="text-muted-foreground">IVA 19 %</span><span>{pesos(totales.iva)}</span></div>
@@ -512,7 +632,10 @@ export default function Editor({
           <Campo etiqueta="Válido hasta">
             <Input type="date" className="rounded-xl" value={validoHasta} onChange={(e) => marcar(setValidoHasta)(e.target.value)} />
           </Campo>
-          <Campo etiqueta="IVA">
+          <Campo
+            etiqueta="IVA"
+            ayuda={impuesto === 'ninguno' ? 'Indica si los valores son netos o con IVA: así el cliente sabe cuánto va a pagar.' : undefined}
+          >
             <select className={selectCls} value={impuesto} onChange={(e) => marcar(setImpuesto)(e.target.value as Impuesto)}>
               {(Object.keys(IMPUESTO_TEXTO) as Impuesto[]).map((k) => (
                 <option key={k} value={k}>
@@ -522,10 +645,10 @@ export default function Editor({
             </select>
           </Campo>
           <Campo etiqueta="Plazo">
-            <Input className="rounded-xl" value={plazo} placeholder="Ej: 10 días hábiles desde la aceptación" onChange={(e) => marcar(setPlazo)(e.target.value)} />
+            <Textarea className="min-h-[88px] rounded-xl" value={plazo} placeholder="Ej: Puesta en marcha en 5 días hábiles desde el pago del anticipo y la entrega de los datos" onChange={(e) => marcar(setPlazo)(e.target.value)} />
           </Campo>
           <Campo etiqueta="Forma de pago">
-            <Input className="rounded-xl" value={formaPago} onChange={(e) => marcar(setFormaPago)(e.target.value)} />
+            <Textarea className="min-h-[88px] rounded-xl" value={formaPago} onChange={(e) => marcar(setFormaPago)(e.target.value)} />
           </Campo>
           <div className="md:col-span-2">
             <Campo etiqueta="Otras condiciones" ayuda="Lo que no incluye, comisiones de terceros, mantención, etc.">
@@ -535,22 +658,68 @@ export default function Editor({
         </CardContent>
       </Card>
 
+      </fieldset>
+
       {inicial && (
         <Card className="rounded-2xl border-border/50 shadow-sm">
           <CardHeader>
             <CardTitle className="text-lg font-headline">Estado y enlace</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            {(['aceptado', 'rechazado', 'borrador'] as EstadoPresupuesto[])
-              .filter((e) => e !== inicial.estado)
-              .map((e) => (
-                <Button key={e} variant="outline" className="rounded-xl" disabled={pendiente} onClick={() => estado(e)}>
-                  {e === 'aceptado' && <Check className="h-4 w-4 mr-2" />}Marcar {ESTADO_PRESUPUESTO[e].toLowerCase()}
-                </Button>
-              ))}
-            <Button variant="outline" className="rounded-xl" disabled={pendiente} onClick={generarEnlace}>
-              <Link2 className="h-4 w-4 mr-2" /> {tieneEnlace ? 'Enlace nuevo para WhatsApp' : 'Crear enlace para WhatsApp'}
+            <Button variant="outline" className="h-11 rounded-xl" disabled={pendiente || cambios} title={cambios ? 'Guarda primero' : undefined} onClick={generarEnlace}>
+              <Link2 /> {tieneEnlace ? 'Enlace nuevo para WhatsApp' : 'Crear enlace para WhatsApp'}
             </Button>
+            {(inicial.estado === 'borrador' || inicial.estado === 'enviado') && (
+              <>
+                <BotonConfirmar
+                  variant="outline"
+                  className="h-11"
+                  pregunta="Sí, lo aceptó"
+                  disabled={pendiente || cambios}
+                  title={cambios ? 'Guarda primero' : 'Si te lo confirmó por teléfono o WhatsApp'}
+                  onConfirmar={() => estado('aceptado')}
+                >
+                  <Check /> El cliente lo aceptó
+                </BotonConfirmar>
+                <BotonConfirmar variant="outline" className="h-11" pregunta="Sí, no sigue" disabled={pendiente || cambios} onConfirmar={() => estado('rechazado')}>
+                  No sigue adelante
+                </BotonConfirmar>
+              </>
+            )}
+            {inicial.estado !== 'borrador' && (
+              <BotonConfirmar
+                variant="outline"
+                className="h-11"
+                pregunta="Sí, volver a borrador"
+                disabled={pendiente || cambios}
+                title="El enlace del cliente deja de abrir hasta que lo envíes de nuevo"
+                onConfirmar={() => estado('borrador')}
+              >
+                Volver a borrador
+              </BotonConfirmar>
+            )}
+            <Button
+              variant="outline"
+              className="h-11 rounded-xl"
+              disabled={pendiente || cambios}
+              onClick={() => irA(() => duplicarPresupuesto(inicial.id), 'Copia creada', (id) => `/admin/presupuestos/${id}`)}
+            >
+              <CopyPlus /> Duplicar
+            </Button>
+            {!bloqueado && (
+              <BotonConfirmar
+                variant="ghost"
+                className="h-11 text-red-600"
+                pregunta="Sí, eliminar"
+                disabled={pendiente}
+                onConfirmar={() => {
+                  setCambios(false);
+                  irA(() => eliminarPresupuesto(inicial.id), 'Presupuesto eliminado', () => '/admin/presupuestos');
+                }}
+              >
+                <Trash2 /> Eliminar
+              </BotonConfirmar>
+            )}
           </CardContent>
         </Card>
       )}
@@ -573,6 +742,11 @@ export default function Editor({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
+            {impuesto === 'ninguno' && (
+              <p className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
+                Este presupuesto no dice si los valores llevan IVA. Conviene indicarlo en Condiciones antes de enviarlo.
+              </p>
+            )}
             <Campo etiqueta="Para">
               <Input type="email" className="rounded-xl" value={envio.para} onChange={(e) => setEnvio((x) => ({ ...x, para: e.target.value }))} />
             </Campo>
@@ -585,7 +759,7 @@ export default function Editor({
               Cancelar
             </Button>
             <Button className="rounded-xl" disabled={pendiente || !envio.para} onClick={enviar}>
-              <Mail className="h-4 w-4 mr-2" /> {pendiente ? 'Enviando…' : 'Enviar'}
+              <Mail className="h-4 w-4" /> {pendiente ? 'Enviando…' : 'Enviar'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,17 +1,20 @@
 import 'server-only';
 
-import { headers } from 'next/headers';
-import { checkAdminAuthorization } from '@/lib/admin-auth';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { COOKIE_PANEL, sesionValida } from '@/lib/admin-auth';
 
 /**
- * Segunda llave del panel: cada Server Action del panel la llama antes de
- * tocar la base. El navegador ya manda la clave de Basic Auth en cada pedido a
- * /admin (la misma que pidio el middleware), asi que para quien esta logueado
- * no cambia nada; para quien llama la accion desde afuera, no hay clave.
+ * Segunda llave del panel: cada Server Action y cada pagina la revisa antes de
+ * tocar la base, aunque el middleware ya lo haya hecho.
  */
 export async function isAdminRequest(): Promise<boolean> {
-  const h = await headers();
-  return checkAdminAuthorization(h.get('authorization')) === 'ok';
+  return sesionValida((await cookies()).get(COOKIE_PANEL)?.value);
 }
 
-export const NO_AUTORIZADO = 'No autorizado. Vuelve a entrar al panel.';
+/** Para paginas: sin sesion, a la pantalla de ingreso. */
+export async function exigirSesion(): Promise<void> {
+  if (!(await isAdminRequest())) redirect('/admin/entrar');
+}
+
+export const NO_AUTORIZADO = 'Tu sesión se cerró. Vuelve a entrar al panel.';

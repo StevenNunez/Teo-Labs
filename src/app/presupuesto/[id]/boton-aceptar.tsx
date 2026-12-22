@@ -5,7 +5,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { aceptarPresupuesto } from './actions';
 
-export default function BotonAceptar({ id, token }: { id: string; token: string }) {
+export default function BotonAceptar({ id, token, version }: { id: string; token: string; version: string }) {
   const [pendiente, iniciar] = useTransition();
   const [confirmar, setConfirmar] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +31,8 @@ export default function BotonAceptar({ id, token }: { id: string; token: string 
           disabled={pendiente}
           onClick={() =>
             iniciar(async () => {
-              const r = await aceptarPresupuesto({ id, token });
+              setError(null);
+              const r = await aceptarPresupuesto({ id, token, version });
               if (!r.ok) setError(r.message);
             })
           }
@@ -39,7 +40,7 @@ export default function BotonAceptar({ id, token }: { id: string; token: string 
           {pendiente ? 'Confirmando…' : 'Sí, lo acepto'}
         </Button>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="max-w-xs text-right text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

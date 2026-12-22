@@ -10,6 +10,24 @@ const nextConfig: NextConfig = {
     // Se mantiene desactivado mientras el proyecto no tenga configuracion de ESLint.
     ignoreDuringBuilds: true,
   },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
+        // El enlace del presupuesto lleva su llave: ninguna pagina siguiente
+        // recibe la direccion completa.
+        source: '/presupuesto/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

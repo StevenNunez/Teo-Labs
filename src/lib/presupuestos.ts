@@ -3,6 +3,10 @@
  * usar el editor (navegador), la vista publica y el PDF con los mismos numeros.
  */
 
+import { hoyEnChile } from '@/lib/fechas';
+
+export { fechaCorta } from '@/lib/fechas';
+
 export type EstadoPresupuesto = 'borrador' | 'enviado' | 'aceptado' | 'rechazado';
 export type Impuesto = 'ninguno' | 'incluido' | 'mas_iva';
 
@@ -14,14 +18,14 @@ export const ESTADO_PRESUPUESTO: Record<EstadoPresupuesto, string> = {
 };
 
 export const COLOR_ESTADO: Record<EstadoPresupuesto, string> = {
-  borrador: 'bg-muted text-muted-foreground border-border',
-  enviado: 'bg-blue-500/10 text-blue-600 border-blue-200',
-  aceptado: 'bg-green-500/10 text-green-600 border-green-200',
-  rechazado: 'bg-red-500/10 text-red-600 border-red-200',
+  borrador: 'bg-muted text-muted-foreground border-border hover:bg-muted',
+  enviado: 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/10',
+  aceptado: 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20 hover:bg-green-500/10',
+  rechazado: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 hover:bg-red-500/10',
 };
 
 export const IMPUESTO_TEXTO: Record<Impuesto, string> = {
-  ninguno: 'Sin mención de IVA',
+  ninguno: 'Sin indicar IVA',
   incluido: 'Valores con IVA incluido',
   mas_iva: 'Valores netos + IVA (19 %)',
 };
@@ -62,6 +66,8 @@ export interface ClienteDePresupuesto {
   contact_name: string | null;
   email: string | null;
   whatsapp: string | null;
+  razon_social: string | null;
+  rut: string | null;
 }
 
 export interface PresupuestoCompleto extends Presupuesto {
@@ -72,7 +78,7 @@ export interface PresupuestoCompleto extends Presupuesto {
 export const numeroPresupuesto = (n: number) => `N° ${String(n).padStart(4, '0')}`;
 
 export const pesos = (n: number) =>
-  `$${Math.round(n).toLocaleString('es-CL')}`;
+  `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('es-CL')}`;
 
 export interface Totales {
   /** Todo lo detallado, pagado o no. */
@@ -93,9 +99,9 @@ export function calcularTotales(items: Pick<ItemPresupuesto, 'monto' | 'pagado'>
   return { total, pagado, saldo, iva, aPagar: saldo + iva };
 }
 
-/** 'YYYY-MM-DD' → '21-12-2026'. */
-export const fechaCorta = (iso: string | null | undefined) =>
-  iso ? iso.slice(0, 10).split('-').reverse().join('-') : '—';
+/** Vencio si su ultimo dia de vigencia, en Chile, ya paso. */
+export const estaVencido = (p: Pick<Presupuesto, 'valido_hasta'>) =>
+  Boolean(p.valido_hasta && p.valido_hasta < hoyEnChile());
 
 /** Una funcion del catalogo: lo que se ofrece, con su detalle y valor sugerido. */
 export interface FuncionCatalogo {

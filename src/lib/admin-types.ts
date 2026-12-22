@@ -8,6 +8,8 @@
  * Los valores de cada union son exactamente los enums del esquema de Supabase.
  */
 
+import { hoyEnChile } from '@/lib/fechas';
+
 export type ProjectStatus = 'in_progress' | 'active' | 'paused' | 'finished';
 export type PaymentStatus = 'pending' | 'partial' | 'paid';
 export type StepStatus = 'pending' | 'in_progress' | 'completed';
@@ -18,7 +20,62 @@ export interface Client {
   contact_name: string | null;
   email: string | null;
   whatsapp: string | null;
+  razon_social: string | null;
+  rut: string | null;
   created_at: string;
+}
+
+export interface Pago {
+  id: string;
+  project_id: string;
+  fecha: string;
+  monto: number;
+  medio: string | null;
+  nota: string | null;
+}
+
+export type EstadoSolicitud = 'nueva' | 'contactada' | 'convertida' | 'descartada';
+
+export const ESTADO_SOLICITUD: Record<EstadoSolicitud, string> = {
+  nueva: 'Nueva',
+  contactada: 'Contactada',
+  convertida: 'Convertida en cliente',
+  descartada: 'Descartada',
+};
+
+export interface Solicitud {
+  id: string;
+  name: string;
+  email: string | null;
+  whatsapp: string | null;
+  project_details: { type?: string; budget?: string; timeline?: string; message?: string } | null;
+  estado: EstadoSolicitud;
+  notas: string | null;
+  client_id: string | null;
+  created_at: string;
+}
+
+export interface AvisoEnviado {
+  id: string;
+  tipo: string;
+  automatico: boolean;
+  para: string;
+  asunto: string;
+  created_at: string;
+  project_id: string | null;
+  presupuesto_id: string | null;
+  client_id: string | null;
+}
+
+export interface ErrorRegistrado {
+  huella: string;
+  origen: string;
+  donde: string;
+  mensaje: string;
+  veces: number;
+  primera_vez: string;
+  ultima_vez: string;
+  resuelto: boolean;
 }
 
 export interface ProjectStep {
@@ -45,13 +102,17 @@ export interface Project {
   amount_clp: number | null;
   prototype_url: string | null;
   notes: string | null;
+  /** Correos automaticos de vencimiento de la mantencion. */
+  avisos_automaticos: boolean;
   created_at: string;
   updated_at: string;
 }
 
 /** Un proyecto con el nombre del cliente ya resuelto, que es como se lista. */
 export interface ProjectWithClient extends Project {
-  client: Pick<Client, 'id' | 'name' | 'contact_name'> | null;
+  client: Pick<Client, 'id' | 'name' | 'contact_name' | 'email' | 'whatsapp'> | null;
+  /** Suma de los pagos registrados. */
+  pagado: number;
 }
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -107,7 +168,7 @@ export const DEFAULT_STEPS: Array<{ name: string; description: string }> = [
   },
   {
     name: 'Lanzamiento',
-    description: 'Puesta en marcha oficial en el dominio .cl.',
+    description: 'Puesta en marcha oficial en tu dominio.',
   },
 ];
 
@@ -133,11 +194,38 @@ export function parseDateOnly(value: string | null | undefined): Date | null {
   return new Date(year, month - 1, day);
 }
 
-/** El mantenimiento vencio si la fecha ya paso (comparando por dia, no por hora). */
-export function isMaintenanceOverdue(value: string | null | undefined): boolean {
-  const date = parseDateOnly(value);
-  if (!date) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return date < today;
+/** La mantencion vencio si su fecha ya paso en Chile. */
+export const isMaintenanceOverdue = (value: string | null | undefined) => Boolean(value && value < hoyEnChile());
+
+/**
+ * Lo que falta por cobrar. `null` = no se puede saber: el proyecto no tiene
+ * valor, o esta marcado con abono pero ese pago no se registro.
+ */
+export function saldoDe(p: Pick<ProjectWithClient, 'amount_clp' | 'payment' | 'pagado'>): number | null {
+  if (p.amount_clp === null) return null;
+  if (p.pagado === 0 && p.payment === 'paid') return 0;
+  if (p.pagado === 0 && p.payment === 'partial') return null;
+  return Math.max(p.amount_clp - p.pagado, 0);
 }
+
+export const ESTILO_PROYECTO: Record<ProjectStatus, string> = {
+  active: 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20 hover:bg-green-500/10',
+  in_progress: 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/10',
+  paused: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 hover:bg-amber-500/10',
+  finished: 'bg-muted text-muted-foreground border-border hover:bg-muted',
+};
+
+export const ESTADO_ETAPA: Record<StepStatus, string> = {
+  pending: 'Pendiente',
+  in_progress: 'En curso',
+  completed: 'Lista',
+};
+
+/** Avance segun las etapas: lista = 1, en curso = medio. Igual que en la base. */
+export function avanceDeEtapas(etapas: { status: StepStatus }[]): number {
+  if (!etapas.length) return 0;
+  const puntos = etapas.reduce((t, e) => t + (e.status === 'completed' ? 1 : e.status === 'in_progress' ? 0.5 : 0), 0);
+  return Math.round((100 * puntos) / etapas.length);
+}
+
+export const MEDIOS_DE_PAGO = ['Transferencia', 'Efectivo', 'Tarjeta', 'Mercado Pago', 'Otro'] as const;

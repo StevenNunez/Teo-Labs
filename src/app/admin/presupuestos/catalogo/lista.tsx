@@ -32,22 +32,22 @@ export default function ListaCatalogo({ funciones }: { funciones: FuncionCatalog
     });
 
   return (
-    <div className="mt-3 space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight">Catálogo de funciones</h1>
+          <h1 className="text-2xl md:text-3xl font-bold font-headline">Catálogo de funciones</h1>
           <p className="text-muted-foreground mt-1 max-w-2xl">
             Todo lo que Teo Labs ofrece, con el detalle de lo que se hace y un valor sugerido. Al armar un presupuesto
             las agregas con un clic y ajustas el valor para ese cliente.
           </p>
         </div>
-        <Button className="rounded-xl" onClick={() => setBorrador(funcionVacia(categorias[0]))}>
-          <Plus className="h-4 w-4 mr-2" /> Nueva función
+        <Button className="h-11 rounded-xl" onClick={() => setBorrador(funcionVacia(categorias[0]))}>
+          <Plus className="h-4 w-4" /> Nueva función
         </Button>
       </div>
 
       {grupos.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border bg-background py-16 text-center px-6">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card py-16 text-center px-6">
           <BookMarked className="h-10 w-10 text-muted-foreground/40" />
           <p className="font-bold">El catálogo está vacío</p>
           <p className="text-sm text-muted-foreground max-w-sm">
