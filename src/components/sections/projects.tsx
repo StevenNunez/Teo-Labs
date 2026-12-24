@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS, FEATURED_PROJECTS } from '@/lib/projects';
 import ProjectLogo from '@/components/ui/project-logo';
 import SectionHeading from '@/components/ui/section-heading';
@@ -22,8 +22,8 @@ export default function ProjectsSection() {
       <div className="container relative z-10 px-4 md:px-6">
         <SectionHeading
           eyebrow="Proyectos"
-          title="Software propio, en producción"
-          lead="Desarrollamos y operamos nuestros propios ERP y plataformas SaaS. Todo lo que ves está en línea y funcionando: puedes abrirlo."
+          title="Software propio, en línea"
+          lead="Desarrollamos y operamos nuestros propios ERP y plataformas SaaS. Puedes abrirlos todos; si alguno está en marcha blanca o por abrir, lo decimos."
         />
 
         <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
@@ -53,7 +53,7 @@ export default function ProjectsSection() {
                 </p>
                 {project.fact && (
                   <p className="flex items-start gap-1.5 text-xs md:text-sm font-semibold text-foreground">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-green" aria-hidden="true" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                     {project.fact}
                   </p>
                 )}
@@ -70,11 +70,11 @@ export default function ProjectsSection() {
             asChild
             variant="outline"
             size="lg"
-            className="h-14 rounded-xl border-border px-8 text-base font-semibold hover:border-primary/50 hover:bg-transparent group"
+            className="h-auto min-h-14 max-w-full whitespace-normal rounded-xl border-border px-6 py-3 sm:px-8 text-base font-semibold hover:border-primary/50 hover:bg-transparent group"
           >
             <Link href="/portafolio-web" className="flex items-center">
               Ver los {PROJECTS.length} proyectos y las demos
-              <ArrowRight className="ml-3 h-5 w-5 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="ml-3 h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
         </div>

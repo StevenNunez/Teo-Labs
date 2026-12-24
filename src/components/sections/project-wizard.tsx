@@ -47,13 +47,19 @@ import { track } from '@/components/layout/analytics';
  * pedirla antes de tener el contacto costaba mas leads de los que aportaba.
  */
 
+/**
+ * Los 8 digitos despues del +569, aunque lleguen con el prefijo, con espacios o
+ * con el 9 (asi los completa el telefono solo).
+ */
+const celular = (v: string) => v.replace(/\D/g, '').replace(/^56(?=9\d{8}$)/, '').replace(/^9(?=\d{8}$)/, '');
+
 const wizardSchema = z.object({
   type: z.string().min(1, 'Cuéntanos qué necesitas'),
   budget: z.string().min(1, 'Elige un rango, o marca «Aún no lo defino»'),
   timeline: z.string().min(1, 'Elige un plazo'),
   name: z.string().min(2, 'Tu nombre es obligatorio'),
   email: z.string().email('Ingresa un email válido'),
-  whatsapp: z.string().min(8, 'Ingresa un número válido'),
+  whatsapp: z.string().refine((v) => celular(v).length === 8, 'Revisa tu WhatsApp: son 8 dígitos después del +569'),
   message: z.string().optional(),
 });
 
@@ -141,7 +147,8 @@ export default function ProjectWizard() {
     .map((field) => errors[field]?.message)
     .filter((message): message is string => typeof message === 'string');
 
-  const onSubmit = async (data: WizardData) => {
+  const onSubmit = async (datos: WizardData) => {
+    const data = { ...datos, whatsapp: celular(datos.whatsapp) };
     setIsSubmitting(true);
     try {
       if (supabase) {
@@ -215,7 +222,7 @@ export default function ProjectWizard() {
             {step === 3 && 'Último paso'}
           </span>
         </div>
-        <Progress value={progress} className="h-2 transition-all duration-700 bg-muted/50" />
+        <Progress aria-label={`Paso ${step} de ${TOTAL_STEPS}`} value={progress} className="h-2 transition-all duration-700 bg-muted/50" />
       </div>
 
       <div className="min-h-[360px]">
@@ -264,7 +271,7 @@ export default function ProjectWizard() {
                 {step === 2 && (
                   <div className="space-y-8">
                     <div className="space-y-3">
-                      <h3 className="text-xl font-bold">¿Presupuesto estimado?</h3>
+                      <h3 className="text-xl font-bold">¿Presupuesto estimado? <span className="text-sm font-medium text-muted-foreground">(sin IVA)</span></h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {BUDGETS.map((b) => (
                           <button
@@ -312,26 +319,27 @@ export default function ProjectWizard() {
                     <h3 className="text-xl font-bold">¿Dónde te contactamos?</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-semibold uppercase tracking-widest">Nombre</Label>
-                        <Input {...methods.register('name')} placeholder="Juan Pérez" className="h-12 rounded-xl" />
+                        <Label className="text-[10px] font-semibold uppercase tracking-widest" htmlFor="wiz-nombre">Nombre</Label>
+                        <Input id="wiz-nombre" autoComplete="name" {...methods.register('name')} placeholder="Juan Pérez" className="h-12 rounded-xl" />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-semibold uppercase tracking-widest">WhatsApp</Label>
+                        <Label className="text-[10px] font-semibold uppercase tracking-widest" htmlFor="wiz-whatsapp">WhatsApp</Label>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground">+569</span>
-                          <Input {...methods.register('whatsapp')} inputMode="numeric" placeholder="12345678" className="h-12 rounded-xl pl-14" />
+                          <Input id="wiz-whatsapp" type="tel" autoComplete="tel" {...methods.register('whatsapp')} inputMode="tel" placeholder="12345678" className="h-12 rounded-xl pl-14" />
                         </div>
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-semibold uppercase tracking-widest">Email</Label>
-                      <Input type="email" {...methods.register('email')} placeholder="juan@empresa.cl" className="h-12 rounded-xl" />
+                      <Label className="text-[10px] font-semibold uppercase tracking-widest" htmlFor="wiz-email">Correo</Label>
+                      <Input id="wiz-email" autoComplete="email" type="email" {...methods.register('email')} placeholder="juan@empresa.cl" className="h-12 rounded-xl" />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[10px] font-semibold uppercase tracking-widest">
+                      <Label className="text-[10px] font-semibold uppercase tracking-widest" htmlFor="wiz-mensaje">
                         Cuéntanos tu desafío <span className="normal-case tracking-normal text-muted-foreground">(opcional)</span>
                       </Label>
                       <Textarea
+                        id="wiz-mensaje"
                         {...methods.register('message')}
                         placeholder="Qué problema quieres resolver, con qué sistemas trabajas hoy, cuántas personas lo usarían..."
                         className="min-h-[110px] rounded-xl"

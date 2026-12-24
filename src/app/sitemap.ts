@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { SERVICIOS } from '@/lib/servicios';
 import { SITE_URL } from '@/lib/site-url';
 
 /**
@@ -9,9 +10,10 @@ import { SITE_URL } from '@/lib/site-url';
 const rutas = [
   { path: '', changeFrequency: 'weekly', priority: 1 },
   { path: '/portafolio-web', changeFrequency: 'weekly', priority: 0.9 },
+  ...SERVICIOS.map((s) => ({ path: `/servicios/${s.slug}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
   { path: '/terminos', changeFrequency: 'yearly', priority: 0.3 },
   { path: '/privacidad', changeFrequency: 'yearly', priority: 0.3 },
-] as const;
+] satisfies { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

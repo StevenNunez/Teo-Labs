@@ -22,10 +22,11 @@ export default function ProjectThumb({
     return (
       <Image
         src={project.image}
-        alt={`Captura del proyecto ${project.name}`}
+        alt={`Portada de ${project.name}`}
         fill
+        sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
         className={cn(
-          'object-cover transition-transform duration-1000 group-hover:scale-110',
+          'object-cover object-top transition-transform duration-1000 group-hover:scale-105',
           className
         )}
       />

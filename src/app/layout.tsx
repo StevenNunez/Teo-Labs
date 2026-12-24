@@ -7,6 +7,7 @@ import CookieBanner from '@/components/layout/cookie-banner';
 import WhatsAppButton from '@/components/layout/whatsapp-button';
 import MobileCta from '@/components/layout/mobile-cta';
 import Analytics from '@/components/layout/analytics';
+import { PRECIOS, neto } from '@/lib/precios';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/site-url';
 
 /**
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
     // Las paginas internas ponen solo su nombre y esto agrega la marca.
     template: '%s | Teo Labs',
   },
-  description: 'Software a medida, agentes de IA, CRM, ERP, tiendas online y webs para pymes de La Serena y todo Chile. Ya corre en faenas, obras y comercios. Respuesta en menos de 48 horas.',
+  description: `Páginas web por ${neto(PRECIOS.web)}, tiendas online, agentes de IA, CRM y ERP a medida para pymes de La Serena y todo Chile. Precio por escrito antes de empezar.`,
   keywords: [
     'Agentes de IA para empresas',
     'CRM a medida Chile',
@@ -83,7 +84,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Teo Labs | Software a medida, agentes de IA y CRM en Chile',
-    description: 'Software que ya corre en faenas, obras y comercios reales. Agentes de IA, CRM, ERP, tiendas online y webs para pymes chilenas.',
+    description: 'Páginas web, tiendas online, agentes de IA, CRM y ERP a medida para pymes chilenas. Alcance y precio por escrito antes de empezar.',
     siteName: 'Teo Labs',
     locale: 'es_CL',
     type: 'website',
@@ -91,7 +92,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Teo Labs | Software a medida, agentes de IA y CRM en Chile',
-    description: 'Software que ya corre en faenas, obras y comercios reales. Agentes de IA, CRM, ERP, tiendas online y webs para pymes chilenas.',
+    description: 'Páginas web, tiendas online, agentes de IA, CRM y ERP a medida para pymes chilenas. Alcance y precio por escrito antes de empezar.',
   },
   robots: {
     index: true,
@@ -129,7 +130,7 @@ const jsonLd = {
   email: 'hola@teolabs.app',
   telephone: '+56930938222',
   priceRange: '$$',
-  slogan: 'Ingenieria de software premium para pymes y startups',
+  slogan: 'Desde tu página web hasta el sistema que ordena tu empresa',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'La Serena',
@@ -146,8 +147,8 @@ const jsonLd = {
     '@type': 'OfferCatalog',
     name: 'Servicios de Teo Labs',
     itemListElement: [
-      { name: 'Web corporativa', price: 80000 },
-      { name: 'E-commerce', price: 180000 },
+      { name: 'Web corporativa', price: PRECIOS.web },
+      { name: 'E-commerce', price: PRECIOS.tiendaBasica },
       { name: 'Agentes de IA a medida' },
       { name: 'CRM a medida' },
       { name: 'ERP y sistemas de gestión' },
@@ -160,6 +161,7 @@ const jsonLd = {
           '@type': 'PriceSpecification',
           price,
           priceCurrency: 'CLP',
+          valueAddedTaxIncluded: false,
           ...(name === 'E-commerce' && { minPrice: price }),
         },
       }),

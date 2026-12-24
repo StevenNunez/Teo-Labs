@@ -30,8 +30,8 @@ const STEPS = [
     detail: 'Una conversación corta para entender tu operación y qué la frena.',
   },
   {
-    title: 'Alcance y cifra',
-    detail: 'Por escrito, antes de que escribamos una línea de código.',
+    title: 'Alcance y precio',
+    detail: 'Por escrito y con el IVA indicado, antes de empezar.',
   },
 ];
 
@@ -45,7 +45,9 @@ export default function ContactSection() {
       <div className="container relative z-10 px-4 md:px-6">
         <div className="grid gap-20 lg:grid-cols-2 lg:items-start">
 
-          <div className="space-y-10">
+          {/* `min-w-0`: sin el, una columna de grilla no baja del ancho de su
+              contenido, y en celular todo Contacto se salia por la derecha. */}
+          <div className="min-w-0 space-y-10">
             <SectionHeading
               className="mb-0"
               titleClassName="text-[clamp(2.5rem,4.6vw,5.5rem)]"
@@ -55,6 +57,13 @@ export default function ContactSection() {
             />
 
             <WhatsAppDirect />
+
+            <p className="text-muted-foreground">
+              ¿Prefieres el correo? Escríbenos a{' '}
+              <a href="mailto:hola@teolabs.app" className="font-semibold text-primary underline-offset-4 hover:underline">
+                hola@teolabs.app
+              </a>
+            </p>
 
             <div>
               <p className="border-t border-border pt-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
@@ -81,11 +90,11 @@ export default function ContactSection() {
             </div>
           </div>
 
-          <div className="relative">
+          <div className="relative min-w-0">
 
             <Card className="relative border-border/40 bg-canvas/80 backdrop-blur-2xl rounded-panel overflow-hidden border-2">
               <div className="absolute top-0 left-0 w-full h-2 bg-brand-gradient" />
-              <CardHeader className="space-y-4 p-10 pb-6">
+              <CardHeader className="space-y-4 p-6 pt-8 pb-6 sm:p-10 sm:pb-6">
                 <CardTitle className="text-3xl font-bold font-headline tracking-tight">
                   Cotiza tu proyecto
                 </CardTitle>
@@ -93,7 +102,7 @@ export default function ContactSection() {
                   Tres preguntas, menos de un minuto. Te respondemos con una propuesta técnica en menos de 48 horas.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="p-10 pt-0">
+              <CardContent className="p-6 pt-0 sm:p-10 sm:pt-0">
                 <ProjectWizard />
               </CardContent>
             </Card>

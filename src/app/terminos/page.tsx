@@ -33,7 +33,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Los precios publicados (por ejemplo, la web corporativa o los planes de e-commerce) están en
-          pesos chilenos y son valores de referencia de cada plan. Pueden cambiar sin aviso previo, y no
+          pesos chilenos, son netos (se les suma el IVA) y son valores de referencia de cada plan. Pueden cambiar sin aviso previo, y no
           constituyen por sí solos una oferta vinculante.
         </p>
         <p>
@@ -163,7 +163,7 @@ export default function TermsPage() {
       title="Términos de uso"
       updated="10 de octubre de 2026"
       summary={[
-        'Los precios del sitio son referencias en pesos chilenos. Lo que vale es la cotización escrita de tu proyecto.',
+        'Los precios del sitio son referencias en pesos chilenos y no incluyen el IVA. Lo que vale es la cotización escrita de tu proyecto.',
         'Enviar el formulario no te compromete a nada: un proyecto empieza cuando ambos aceptamos su propuesta.',
         'El agente de IA es una demostración: orienta, pero puede equivocarse y no fija precios ni plazos.',
         'Se rigen por la ley chilena y no limitan los derechos que ella te reconoce.',

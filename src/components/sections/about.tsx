@@ -21,8 +21,10 @@ import { PROJECTS, CLIENT_COMPANIES } from '@/lib/projects';
  */
 const STATS = [
   {
-    value: String(PROJECTS.length),
-    label: 'Plataformas en producción',
+    // Solo los productos nuestros: sumar aca los sitios de clientes inflaba la
+    // cifra (decia 11).
+    value: String(PROJECTS.filter((p) => p.kind === 'producto').length),
+    label: 'Productos propios en línea',
   },
   {
     value: String(CLIENT_COMPANIES.length),
@@ -52,7 +54,7 @@ export default function AboutSection() {
               // software para otros, lo hicimos y lo operamos para nosotros.
               // Antes el titulo era "Impulsamos tu vision de negocio".
               title="Primero lo hicimos para nosotros"
-              lead="Somos una software house de La Serena. Antes de hacer software para otros, construimos y operamos nuestras propias plataformas, con usuarios reales. Esa experiencia es la que ponemos en tu empresa, con un solo equipo de la primera reunión a producción."
+              lead="Somos una software house de La Serena. Antes de hacer software para otros, construimos y operamos nuestras propias plataformas; con una de ellas ya se terminaron dos obras. Esa experiencia es la que ponemos en tu empresa, con un solo equipo de la primera reunión a producción."
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">

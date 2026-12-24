@@ -91,7 +91,7 @@ export default function WhatsAppDirect() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track('whatsapp_directo', { escribio: message.trim().length > 0 })}
-        className="group mt-4 flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-6 font-bold text-white transition-colors hover:bg-[#1FB855] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group mt-4 flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-6 font-bold text-[#0B1026] transition-colors hover:bg-[#1FB855] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <WhatsAppIcon className="h-5 w-5" />
         Abrir el chat con este mensaje

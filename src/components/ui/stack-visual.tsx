@@ -30,7 +30,7 @@ const LAYERS = [
   {
     icon: Server,
     label: 'Infraestructura',
-    detail: 'Corre 24/7, con o sin señal en faena',
+    detail: 'Hosting, dominio y correos, resueltos por nosotros',
   },
 ];
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import SectionHeading from '@/components/ui/section-heading';
+import { MANTENCION_CUBRE, PRECIOS, conIva, neto } from '@/lib/precios';
 
 /**
  * Preguntas frecuentes, justo antes de Contacto.
@@ -17,12 +18,12 @@ import SectionHeading from '@/components/ui/section-heading';
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
   {
     q: '¿Cuánto cuesta una página web?',
-    a: 'Una web corporativa cuesta $80.000 e incluye dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular. Las tiendas online parten en $180.000 (Básico), $230.000 (Intermedio) y $280.000 (Full).',
-    link: { href: '#services', label: 'Ver qué incluye cada plan' },
+    a: `Una web corporativa cuesta ${neto(PRECIOS.web)} (${conIva(PRECIOS.web)} en total) e incluye dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular. Las tiendas online cuestan ${neto(PRECIOS.tiendaBasica)} (Básico), ${neto(PRECIOS.tiendaIntermedia)} (Intermedio) y ${neto(PRECIOS.tiendaFull)} (Full).`,
+    link: { href: '/servicios/tiendas-online#planes', label: 'Ver qué incluye cada plan de tienda' },
   },
   {
     q: '¿Cuánto cuesta un agente de IA, un CRM o un ERP?',
-    a: 'Se cotizan, porque dependen de tu proceso. Partimos con un diagnóstico corto y te entregamos el alcance y el precio por escrito antes de escribir una línea de código.',
+    a: 'Se cotizan, porque dependen de tu proceso. Partimos con un diagnóstico corto y te entregamos el alcance y el precio por escrito, con el IVA indicado, antes de escribir una línea de código.',
   },
   {
     q: '¿En cuánto tiempo me responden?',
@@ -35,11 +36,12 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   },
   {
     q: '¿Qué pasa después de que me entregan el proyecto?',
-    a: 'Seguimos contigo. Ofrecemos mantención anual desde $75.000 para que el sitio siga seguro, rápido y al día. En los sistemas a medida, la mantención y el soporte quedan definidos en la propuesta.',
+    a: `Seguimos contigo. Para páginas y tiendas hay una mantención anual de ${neto(PRECIOS.mantencion)} (${conIva(PRECIOS.mantencion)} en total), que cubre ${MANTENCION_CUBRE}. En los sistemas a medida, la mantención y el soporte quedan definidos en la propuesta.`,
+    link: { href: '/servicios/paginas-web#mantencion', label: 'Ver qué incluye la mantención' },
   },
   {
     q: '¿Cómo sé que pueden hacer lo que prometen?',
-    a: 'Porque puedes abrirlo: PAGNOL, Gestión de Obras, Fruto y Hungry Ape son productos nuestros que funcionan hoy en empresas reales. Y puedes probar ahora mismo un agente de IA en esta página.',
+    a: 'Porque puedes abrirlo. Control de Obra lo usa la constructora FerroActiva, con 2 obras ya terminadas, y nuestros demás productos y los sitios de clientes están en línea. Y puedes probar ahora mismo un agente de IA en esta página.',
     link: { href: '#agentes', label: 'Probar el agente' },
   },
 ];

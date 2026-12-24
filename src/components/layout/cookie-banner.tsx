@@ -63,35 +63,35 @@ export default function CookieBanner() {
     <div className={cn(
       // El boton de WhatsApp vive en bottom-6 right-6: sin este margen extra
       // el banner se le montaba encima y tapaba el canal de contacto principal.
-      "fixed bottom-28 left-6 right-6 md:bottom-6 md:left-auto md:right-28 md:max-w-sm z-[60]",
+      "fixed bottom-24 left-4 right-4 md:bottom-6 md:left-auto md:right-28 md:max-w-sm z-[60]",
       "animate-in fade-in slide-in-from-bottom-8 duration-1000 ease-out"
     )}>
       {/* Fondo solido: con `bg-card/95` + blur, el boton azul que quedaba
           debajo se transparentaba y parecia parte del aviso. */}
-      <div className="relative bg-card border border-border shadow-2xl rounded-2xl p-5 overflow-hidden">
+      <div className="relative bg-card border border-border shadow-2xl rounded-2xl p-3 md:p-5 overflow-hidden">
         {/* Subtle decorative background */}
         <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-24 h-24 bg-primary/5 blur-2xl rounded-full pointer-events-none" />
         
         <button 
           onClick={handleDismiss}
-          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors p-1"
+          className="absolute top-3 right-3 hidden md:block text-muted-foreground hover:text-foreground transition-colors p-1"
           aria-label="Cerrar"
         >
           <X size={16} />
         </button>
 
         <div className="flex gap-4">
-          <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+          <div className="hidden md:flex h-9 w-9 rounded-xl bg-primary/10 items-center justify-center shrink-0">
             <Cookie className="h-5 w-5 text-primary" />
           </div>
-          <div className="space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-widest text-foreground/80">Privacidad</h4>
+          <div className="space-y-2 md:space-y-3">
+            <h4 className="hidden md:block font-bold text-xs uppercase tracking-widest text-foreground/80">Privacidad</h4>
             {/* Dice exactamente que se activa: "mejorar tu experiencia" no
                 explicaba nada, y es la medicion lo que se esta autorizando. */}
             <p className="text-xs text-muted-foreground leading-relaxed">
               ¿Nos dejas usar Google Analytics para saber cómo se usa el sitio? Sin tu permiso no se carga.
             </p>
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2 md:pt-1">
               <Button size="sm" onClick={handleAccept} className="h-9 bg-primary text-primary-foreground font-bold px-4 text-xs rounded-lg">
                 Aceptar
               </Button>

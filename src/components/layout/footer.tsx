@@ -1,11 +1,15 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Heart } from 'lucide-react';
-import LiquidText from '@/components/ui/liquid-text';
-import SmokeCursor from '@/components/ui/smoke-cursor';
+import AlAcercarse from '@/components/ui/al-acercarse';
 import InteractiveLogo from '@/components/ui/interactive-logo';
 import BrandMark from '@/components/ui/brand-mark';
+
+// WebGL: se bajan y se preparan recien cuando el visitante llega al pie.
+const LiquidText = dynamic(() => import('@/components/ui/liquid-text'), { ssr: false });
+const SmokeCursor = dynamic(() => import('@/components/ui/smoke-cursor'), { ssr: false });
 
 // El degradado del mundo de la Θ (cobalto -> nebulosa), paleta Cielo de
 // Elqui. A nivel de modulo para que la referencia sea estable.
@@ -31,17 +35,19 @@ const footerLinks = {
   services: {
     title: 'Servicios',
     links: [
-      { label: 'Agentes de IA', href: '/#agentes' },
-      { label: 'CRM a medida', href: '/#agentes' },
-      { label: 'ERP y software a medida', href: '/#services' },
-      { label: 'Webs y e-commerce', href: '/#services' },
+      { label: 'Páginas web', href: '/servicios/paginas-web' },
+      { label: 'Tiendas online', href: '/servicios/tiendas-online' },
+      { label: 'Agentes de IA', href: '/servicios/agentes-de-ia' },
+      { label: 'CRM a medida', href: '/servicios/crm-a-medida' },
+      { label: 'ERP y software a medida', href: '/servicios/erp-y-sistemas' },
     ],
   },
   social: {
-    title: 'Redes',
+    title: 'Escríbenos',
     links: [
       { label: 'LinkedIn', href: 'https://cl.linkedin.com/company/teo-labs' },
       { label: 'WhatsApp', href: 'https://wa.me/56930938222' },
+      { label: 'hola@teolabs.app', href: 'mailto:hola@teolabs.app' },
     ],
   },
   company: {
@@ -171,14 +177,16 @@ export default function Footer() {
 
         {/* Giant TEO LABS Text */}
         <div ref={containerRef} className="relative mb-0 select-none pb-4">
-          <LiquidText
-            text="TEO LABS"
-            className="w-full"
-            gradient={BRAND_GRADIENT}
-            fontFamily={wordmarkFont}
-            fontWeight={700}
-            letterSpacing={-0.05}
-          />
+          <AlAcercarse className="min-h-[16vw]">
+            <LiquidText
+              text="TEO LABS"
+              className="w-full"
+              gradient={BRAND_GRADIENT}
+              fontFamily={wordmarkFont}
+              fontWeight={700}
+              letterSpacing={-0.05}
+            />
+          </AlAcercarse>
         </div>
 
         {/* Bottom Bar */}
@@ -234,7 +242,9 @@ export default function Footer() {
           aclarar sin tapar y `pointer-events-none` para no robar clicks.
           El humo es blanco: contra el wordmark se lee porque el wordmark
           lleva el gradiente de marca, no blanco. */}
-      <SmokeCursor className="pointer-events-none absolute inset-0 z-20 h-full w-full mix-blend-screen" />
+      <AlAcercarse>
+        <SmokeCursor className="pointer-events-none absolute inset-0 z-20 h-full w-full mix-blend-screen" />
+      </AlAcercarse>
 
       <style>{`
         @keyframes waveMove {

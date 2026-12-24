@@ -8,9 +8,6 @@ import {
   Globe,
   ShoppingCart,
   Zap,
-  Package,
-  CreditCard,
-  ShieldCheck,
   ChevronDown,
   Boxes,
   Smartphone,
@@ -20,8 +17,10 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import Mantencion from '@/components/ui/mantencion';
 import SectionHeading from '@/components/ui/section-heading';
 import { DEFAULT_STEPS } from '@/lib/admin-types';
+import { PLANES_TIENDA, PRECIOS, conIva, neto, pesos } from '@/lib/precios';
 
 /**
  * Servicios, en dos carriles.
@@ -40,34 +39,16 @@ import { DEFAULT_STEPS } from '@/lib/admin-types';
  * produccion.
  */
 
-const ecommerceSubPlans = [
-  {
-    title: 'E-commerce Básico',
-    price: '$180.000',
-    features: ['Dominio .cl incluido', '5 correos corporativos', 'Hosting anual', 'Carrito y pagos online', 'Gestión de productos'],
-    icon: <Package className="h-4 w-4" />,
-  },
-  {
-    title: 'E-commerce Intermedio',
-    price: '$230.000',
-    features: ['Todo lo del plan Básico', 'Gestión de stock avanzada', 'SEO optimizado', 'Reportes de ventas', 'WhatsApp integrado'],
-    icon: <CreditCard className="h-4 w-4" />,
-  },
-  {
-    title: 'E-commerce Full',
-    price: '$280.000',
-    features: ['Todo lo del plan Intermedio', 'Multivendedor y categorías', 'Chat en vivo', 'Soporte 24/7', 'App instalable (PWA)'],
-    icon: <ShieldCheck className="h-4 w-4" />,
-  },
-];
 
 const webPlans = [
   {
     id: 'static',
     icon: <Globe className="h-8 w-8 text-primary" />,
     title: 'Webs corporativas',
-    price: '$80.000.- CLP',
-    description: 'La presencia digital profesional que tu negocio necesita para destacar.',
+    price: PRECIOS.web,
+    from: false,
+    href: '/servicios/paginas-web',
+    description: 'Tu empresa en internet, con dominio, correos y hosting resueltos.',
     features: [
       'Dominio .cl incluido (primer año)',
       '2 correos corporativos',
@@ -81,14 +62,16 @@ const webPlans = [
     id: 'ecommerce',
     icon: <ShoppingCart className="h-8 w-8 text-primary" />,
     title: 'E-commerce',
-    price: 'Desde $180.000.- CLP',
-    description: 'Vende sin límites con una tienda online optimizada para conversión.',
+    price: PRECIOS.tiendaBasica,
+    from: true,
+    href: '/servicios/tiendas-online',
+    description: 'Tu tienda con carrito, pagos online y un panel para manejarla.',
     features: [
       'Pasarelas de pago integradas',
-      'Gestión de stock',
+      'Dominio .cl, correos y hosting anual',
+      'Gestión de productos',
       'Panel de administración',
       'Certificado SSL de seguridad',
-      'Soporte técnico continuo',
     ],
     highlight: true,
   },
@@ -97,11 +80,13 @@ const webPlans = [
 const softwareLanes = [
   {
     icon: Smartphone,
+    href: '/servicios/erp-y-sistemas',
     title: 'Apps web a medida',
     description: 'Plataformas propias para operaciones que ninguna herramienta de estantería resuelve.',
   },
   {
     icon: Boxes,
+    href: '/servicios/erp-y-sistemas',
     title: 'ERP y sistemas de gestión',
     description: 'Inventario, activos, obras, compras y estados de pago, con trazabilidad real.',
   },
@@ -114,11 +99,11 @@ const softwareLanes = [
 const TRACKING_STEPS = DEFAULT_STEPS.map((s) => s.name);
 
 export default function ServicesSection() {
-  const [hoveredService, setHoveredService] = useState<string | null>(null);
-  // En touch no hay hover: los sub-planes de e-commerce eran invisibles para
-  // todo el trafico movil, que es la mayoria.
+  // Los planes se abren con un boton en todos los tamanos. Antes en escritorio
+  // aparecian solo al pasar el mouse: nadie sabia que estaban, y con teclado no
+  // habia forma de verlos.
   const [expandedService, setExpandedService] = useState<string | null>(null);
-  const showsSubPlans = hoveredService === 'ecommerce' || expandedService === 'ecommerce';
+  const showsSubPlans = expandedService === 'ecommerce';
 
   return (
     // `bg-surface`, no `bg-white/[0.02]`: el tinte de seccion en blanco al 2%
@@ -144,9 +129,7 @@ export default function ServicesSection() {
           {webPlans.map((service) => (
             <div
               key={service.id}
-              className="relative h-full"
-              onMouseEnter={() => setHoveredService(service.id)}
-              onMouseLeave={() => setHoveredService(null)}
+              className="relative h-full min-w-0"
             >
               {/*
                 Antes cada plan era la tarjeta de precios generica: un cuadrado
@@ -182,12 +165,14 @@ export default function ServicesSection() {
                   </CardTitle>
 
                   {/* El precio, del tamano que merece. */}
-                  <p className="pt-4 font-headline text-4xl md:text-5xl font-bold tracking-[-0.03em] leading-none">
-                    {service.price.replace('.- CLP', '')}
-                    <span className="ml-2 align-middle text-sm font-medium tracking-normal text-muted-foreground">
-                      CLP
+                  <p className="pt-4 font-headline text-[2rem] sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] leading-none">
+                    {service.from && 'Desde '}
+                    {pesos(service.price)}
+                    <span className="ml-2 whitespace-nowrap align-middle text-base font-semibold tracking-normal text-foreground">
+                      + IVA
                     </span>
                   </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{conIva(service.price)} con IVA</p>
 
                   <CardDescription className="mt-4 text-base leading-relaxed">
                     {service.description}
@@ -203,14 +188,14 @@ export default function ServicesSection() {
                         exit={{ opacity: 0, y: 10 }}
                         className="space-y-4 pt-2"
                       >
-                        {ecommerceSubPlans.map((sub, idx) => (
+                        {PLANES_TIENDA.map((sub, idx) => (
                           <div key={idx} className="p-4 rounded-2xl bg-primary/5 border border-primary/10 hover:bg-primary/10 transition-colors">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-sm font-bold">{sub.title}</span>
-                              <span className="text-xs font-bold text-primary">{sub.price}</span>
+                              <span className="text-sm font-bold text-primary">{neto(sub.precio)}</span>
                             </div>
-                            <div className="flex flex-col gap-1.5 text-[11px] text-muted-foreground font-medium">
-                              {sub.features.slice(0, 2).map((f, i) => (
+                            <div className="flex flex-col gap-1.5 text-[13px] text-muted-foreground font-medium">
+                              {sub.features.map((f, i) => (
                                 <span key={i} className="flex items-center gap-2">
                                   <Check className="h-3 w-3 text-brand-green" /> {f}
                                 </span>
@@ -236,12 +221,18 @@ export default function ServicesSection() {
                 </CardContent>
 
                 <div className="p-8 pt-0 mt-auto space-y-3">
+                  <Link
+                    href={service.href}
+                    className="inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    Ver todo lo que incluye <ArrowUpRight className="h-4 w-4" />
+                  </Link>
                   {service.id === 'ecommerce' && (
                     <button
                       type="button"
                       onClick={() => setExpandedService((c) => (c === 'ecommerce' ? null : 'ecommerce'))}
                       aria-expanded={showsSubPlans}
-                      className="lg:hidden w-full flex items-center justify-center gap-2 h-12 rounded-2xl border-2 border-primary/20 text-primary text-sm font-bold transition-colors hover:bg-primary/5"
+                      className="w-full flex items-center justify-center gap-2 h-12 rounded-2xl border-2 border-primary/20 text-primary text-sm font-bold transition-colors hover:bg-primary/5"
                     >
                       {expandedService === 'ecommerce' ? 'Ocultar los 3 planes' : 'Ver los 3 planes'}
                       <ChevronDown className={cn('h-4 w-4 transition-transform', expandedService === 'ecommerce' && 'rotate-180')} />
@@ -262,6 +253,8 @@ export default function ServicesSection() {
           ))}
         </div>
 
+        <Mantencion className="mt-8" />
+
         {/* ---------------- Carril 2: software a medida ---------------- */}
         {/* `dark`: el panel es oscuro en los dos temas, asi que sus tokens
             tambien tienen que serlo (ver la nota del panel en agents.tsx). Aca lo
@@ -281,7 +274,7 @@ export default function ServicesSection() {
               </h3>
               <p className="text-white/60 text-lg leading-relaxed">
                 Sin precio de lista, porque no hay dos operaciones iguales. Partimos con un
-                diagnóstico y te entregamos alcance y cifra antes de escribir una línea de código.
+                diagnóstico y te entregamos alcance y precio por escrito, con el IVA indicado, antes de empezar.
               </p>
 
               <div className="space-y-5 pt-2">
@@ -291,7 +284,7 @@ export default function ServicesSection() {
                       <lane.icon className="h-5 w-5 text-primary" />
                     </div>
                     <div className="space-y-1">
-                      <p className="font-bold leading-tight">{lane.title}</p>
+                      <Link href={lane.href} className="font-bold leading-tight underline-offset-4 hover:underline">{lane.title}</Link>
                       <p className="text-sm text-white/50 leading-relaxed">{lane.description}</p>
                     </div>
                   </div>

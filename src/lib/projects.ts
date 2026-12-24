@@ -19,7 +19,7 @@ export type Project = {
   description: string;
   url: string;
   /**
-   * Captura real en /public/proyectos. Si falta, la tarjeta cae en un panel de
+   * Captura real en /public/proyectos (webp de 960x600, de la portada publica). Si falta, la tarjeta cae en un panel de
    * marca en vez de una foto de stock: preferimos no tener imagen antes que
    * simular uuna que no es del proyecto.
    */
@@ -73,6 +73,7 @@ export const PROJECTS: Project[] = [
     description:
       'ERP chileno de gestión de activos para faenas mineras y de construcción: pañol digital con QR y biometría, inventario en tiempo real, mantenimiento de equipos y reportes de terreno.',
     url: 'https://www.pagnol.cl/',
+    image: '/proyectos/pagnol.webp',
     logo: '/logos/pagnol.png',
     tags: ['ERP', 'Minería', 'Biometría'],
     kind: 'producto',
@@ -85,6 +86,7 @@ export const PROJECTS: Project[] = [
     description:
       'Software de control operativo para constructoras y contratistas: bodega de materiales, compras, avance físico con EDT y Carta Gantt, estados de pago, prevención de riesgos y asistencia.',
     url: 'https://www.gestiondeobras.app/',
+    image: '/proyectos/gestion-de-obras.webp',
     logo: '/logos/gestion-de-obras.png',
     tags: ['SaaS', 'Construcción', 'Carta Gantt'],
     kind: 'producto',
@@ -96,9 +98,12 @@ export const PROJECTS: Project[] = [
     description:
       'E-commerce de frutas y verduras con delivery el mismo día en La Serena, Coquimbo y Las Compañías, con pagos por Mercado Pago y transferencia.',
     url: 'https://www.fruto.app/',
+    image: '/proyectos/fruto.webp',
     logo: '/logos/fruto.png',
     tags: ['E-commerce', 'Delivery', 'Mercado Pago'],
     kind: 'producto',
+    // Lo dice su propia portada (24-12-2026). Al abrir, borrar esta linea.
+    fact: 'Por abrir: aún no recibe pedidos',
     featured: true,
   },
   {
@@ -107,6 +112,7 @@ export const PROJECTS: Project[] = [
     description:
       'Plataforma SaaS para food trucks: menú digital por QR, pedidos en tiempo real y control de stock e inventario.',
     url: 'https://ape.teolabs.app/',
+    image: '/proyectos/hungry-ape.webp',
     logo: '/logos/hungry-ape.png',
     tags: ['SaaS', 'QR', 'Gastronomía'],
     kind: 'producto',
@@ -118,6 +124,7 @@ export const PROJECTS: Project[] = [
     description:
       'Gestión y control de obra en tiempo real para constructoras, contratistas e inmobiliarias, potenciada con un asistente de IA.',
     url: 'https://ferroactiva.teolabs.app/',
+    image: '/proyectos/control-de-obra.webp',
     logo: '/logos/ferroactiva.png',
     logoMono: '/logos/mono/ferroactiva.png',
     tags: ['Control de obra', 'IA', 'Tiempo real'],
@@ -142,6 +149,7 @@ export const PROJECTS: Project[] = [
     name: 'Habii',
     description: 'Sistema personal de seguimiento de hábitos y rutinas diarias.',
     url: 'https://habii.teolabs.app/',
+    image: '/proyectos/habii.webp',
     tags: ['App', 'Producto propio'],
     kind: 'producto',
   },
@@ -153,6 +161,7 @@ export const PROJECTS: Project[] = [
     description:
       'Sitio corporativo de Servicios y Proyectos Valar SpA (Antofagasta): obras civiles, movimiento de tierra, mantenimiento industrial e ingeniería 3D. Contratista de SQM, Copec, Coca-Cola Andina y Puerto Mejillones.',
     url: 'https://www.grupovalar.cl/',
+    image: '/proyectos/grupo-valar.webp',
     logo: '/logos/grupo-valar.png',
     logoMono: '/logos/mono/grupo-valar.png',
     tags: ['Corporativo', 'Industrial', 'SEO Pro'],
@@ -165,6 +174,7 @@ export const PROJECTS: Project[] = [
     description:
       'Sitio corporativo para especialistas en ingeniería hidráulica, alcantarillado, redes de incendio y gasfitería industrial en Los Ángeles, Región del Biobío.',
     url: 'https://www.plumberservicios.cl/',
+    image: '/proyectos/plumber-servicios.webp',
     logo: '/logos/plumber-servicios.png',
     logoMono: '/logos/mono/plumber-servicios.png',
     tags: ['Corporativo', 'Hidráulica', 'SEO local'],
@@ -176,6 +186,7 @@ export const PROJECTS: Project[] = [
     description:
       'Sitio corporativo de Constructora Recarp SpA: terminaciones finas y construcción especializada en la Región de Coquimbo, con obras de hormigón armado y estructuras metálicas.',
     url: 'https://www.constructorarecarp.cl/',
+    image: '/proyectos/constructora-recarp.webp',
     logo: '/logos/constructora-recarp.png',
     logoMono: '/logos/mono/constructora-recarp.png',
     tags: ['Corporativo', 'Construcción', 'SEO'],
@@ -187,6 +198,7 @@ export const PROJECTS: Project[] = [
     description:
       'Sitio corporativo de Irarrázaval Servicios SpA, especialistas en ingeniería eléctrica y construcción civil.',
     url: 'https://www.irarrazavalservicios.cl/',
+    image: '/proyectos/irarrazaval.webp',
     logo: '/logos/irarrazaval.png',
     logoMono: '/logos/mono/irarrazaval.png',
     tags: ['Corporativo', 'Ingeniería', 'Eléctrica'],

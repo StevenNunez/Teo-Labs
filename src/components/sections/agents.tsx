@@ -16,6 +16,7 @@ import SectionHeading from '@/components/ui/section-heading';
 // three se carga adentro del componente, en su propio chunk: no pesa en la
 // carga inicial de la home.
 import AgentNetwork from '@/components/ui/agent-network';
+import AlAcercarse from '@/components/ui/al-acercarse';
 import AgentDemo from './agent-demo';
 import { PROJECTS } from '@/lib/projects';
 
@@ -100,7 +101,9 @@ export default function AgentsSection() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_40%,#8A5CFF25,transparent_60%)]" />
 
           <div className="relative grid lg:grid-cols-[1.1fr_1fr]">
-            <AgentNetwork className="h-[380px] sm:h-[440px] lg:h-[560px] order-first lg:order-last cursor-grab active:cursor-grabbing" />
+            <AlAcercarse className="h-[280px] sm:h-[440px] lg:h-[560px] order-first lg:order-last">
+              <AgentNetwork className="h-full cursor-grab active:cursor-grabbing" />
+            </AlAcercarse>
 
             <div className="p-8 md:p-12 lg:p-14 space-y-8">
               <div className="grid gap-6 sm:grid-cols-2">
@@ -124,7 +127,7 @@ export default function AgentsSection() {
                 >
                   <span className="space-y-1">
                     <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-white/40">
-                      Ya en producción
+                      Ya en uso
                     </span>
                     <span className="block font-headline font-bold">
                       {AI_PROOF.name} · {AI_PROOF.company}
@@ -179,6 +182,9 @@ export default function AgentsSection() {
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </Button>
+            <Link href="/servicios/crm-a-medida" className="ml-4 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              Ver el detalle
+            </Link>
           </div>
 
           {/* Como se implementa */}
@@ -188,7 +194,10 @@ export default function AgentsSection() {
                 Cómo lo ponemos a funcionar
               </h3>
               <p className="mt-4 text-muted-foreground text-lg leading-relaxed">
-                Te entregamos alcance y cifra por escrito antes de empezar.
+                Te entregamos alcance y precio por escrito antes de empezar.{' '}
+                <Link href="/servicios/agentes-de-ia" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  Más sobre los agentes
+                </Link>
               </p>
             </div>
             <ol className="mt-6 space-y-5">

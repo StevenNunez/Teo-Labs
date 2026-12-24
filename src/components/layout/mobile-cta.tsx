@@ -62,7 +62,7 @@ export default function MobileCta() {
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={visible ? 0 : -1}
-          className="flex h-12 items-center justify-center rounded-xl bg-[#25D366] px-5 font-bold text-white"
+          className="flex h-12 items-center justify-center rounded-xl bg-[#25D366] px-5 font-bold text-[#0B1026]"
         >
           WhatsApp
         </a>

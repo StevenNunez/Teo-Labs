@@ -1,7 +1,8 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
-import { PROJECTS, FEATURED_PROJECTS } from '@/lib/projects';
+import { PROJECTS } from '@/lib/projects';
+import { PRECIOS, neto } from '@/lib/precios';
 
 /**
  * Hero.
@@ -19,10 +20,14 @@ import { PROJECTS, FEATURED_PROJECTS } from '@/lib/projects';
 const TRUST = [
   'Respuesta en menos de 48 horas',
   'Alcance y precio por escrito antes de empezar',
-  'Webs desde $80.000',
+  `Páginas web por ${neto(PRECIOS.web)}`,
 ];
 
-const PROOF = FEATURED_PROJECTS.filter((p) => p.kind === 'producto').slice(0, 4);
+// Primero el que ya usa una empresa. Fruto no va mientras no abra: bajo
+// "funcionando ahora" seria falso.
+const PROOF = ['control-de-obra', 'pagnol', 'gestion-de-obras', 'hungry-ape'].flatMap((id) =>
+  PROJECTS.filter((p) => p.id === id)
+);
 
 export default function HeroSection() {
   return (
@@ -31,9 +36,6 @@ export default function HeroSection() {
     <section id="hero" className="relative pt-28 pb-16 md:pt-44 md:pb-24 overflow-hidden">
       <div className="container relative z-10 px-4 md:px-6">
         <div className="flex flex-col items-center text-center space-y-8 md:space-y-10">
-
-          {/* El badge lleva un dato contado, no un adjetivo. */}
-
 
           {/* Headline */}
           <div className="max-w-5xl space-y-6">

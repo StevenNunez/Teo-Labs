@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Campo, selectCls } from '@/components/panel/ui';
 import { BotonConfirmar, MontoInput, useAvisoSinGuardar } from '@/components/panel/formularios';
 import { conPuntos, enlaceWhatsapp, leerMonto } from '@/lib/montos';
+import { MANTENCION_CUBRE, PRECIOS, neto } from '@/lib/precios';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -78,7 +79,7 @@ const FORMA_PAGO_BASE =
   '50 % al aceptar y 50 % en la puesta en marcha, o a los 15 días del anticipo si esta se retrasa por falta de datos del cliente. Por transferencia bancaria.';
 const CONDICIONES_BASE = [
   'Hosting incluido para el volumen inicial. Si el crecimiento requiere un plan mayor, se informará el costo antes de contratarlo.',
-  'Incluye 30 días de soporte ante fallas desde la puesta en marcha. La mantención anual (actualizaciones, respaldos y soporte) es opcional, desde $75.000 al año.',
+  `Incluye 30 días de soporte ante fallas desde la puesta en marcha. La mantención anual (${MANTENCION_CUBRE}) es opcional y cuesta ${neto(PRECIOS.mantencion)} al año.`,
   'Cambios o funciones nuevas que no estén en este detalle se cotizan aparte antes de hacerlos.',
 ].join('\n');
 

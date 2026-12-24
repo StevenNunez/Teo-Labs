@@ -4,16 +4,16 @@ import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, ExternalLink, Sparkles, Monitor, Rocket, Zap, Boxes, Building2 , Check } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Sparkles, Monitor, Rocket, Zap, Boxes, Building2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PROJECTS, type Project } from '@/lib/projects';
 import ProjectThumb from '@/components/ui/project-thumb';
 import ProjectLogo from '@/components/ui/project-logo';
 
 export const metadata: Metadata = {
-  title: 'Portafolio: ERP, SaaS, agentes de IA y sitios en producción',
+  title: 'Portafolio: ERP, SaaS y sitios web que puedes abrir',
   description:
-    'PAGNOL, Gestión de Obras, Fruto, Hungry Ape y los sitios de Valar, Plumber, Recarp e Irarrázaval: software de Teo Labs funcionando hoy, que puedes abrir y revisar.',
+    'PAGNOL, Gestión de Obras, Fruto, Hungry Ape y los sitios de Valar, Plumber, Recarp e Irarrázaval: software de Teo Labs en línea, que puedes abrir y revisar.',
   alternates: { canonical: '/portafolio-web' },
 };
 
@@ -79,7 +79,7 @@ export default function PortfolioWebPage() {
             <Button asChild variant="ghost" className="mb-8 -ml-4 rounded-full text-muted-foreground hover:text-primary transition-colors">
               <Link href="/">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Volver al centro de innovación
+                Volver al inicio
               </Link>
             </Button>
             
@@ -87,11 +87,11 @@ export default function PortfolioWebPage() {
               <div className="space-y-4 max-w-3xl">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest">
                   <Monitor className="h-4 w-4" />
-                  Vitrina Tecnológica
+                  Portafolio
                 </div>
                 <h1 className="text-5xl md:text-7xl font-bold font-headline tracking-tighter leading-none">
-                  Portafolio de <br />
-                  <span className="text-primary">resultados reales</span>
+                  Trabajo que <br />
+                  <span className="text-primary">puedes abrir</span>
                 </h1>
                 <p className="text-muted-foreground text-lg md:text-xl font-medium max-w-2xl">
                   Nuestros propios ERP y plataformas SaaS, los sitios corporativos que entregamos a clientes, y demos navegables por rubro. Todo con su enlace real: puedes abrirlo y comprobarlo.
@@ -102,7 +102,7 @@ export default function PortfolioWebPage() {
                   que el visitante puede abrir y comprobar. */}
               <div className="hidden lg:flex flex-col items-center p-8 rounded-panel bg-canvas border border-border/50 shadow-primary/5">
                 <div className="text-4xl font-bold font-headline text-primary tracking-tighter">{PROJECTS.length}</div>
-                <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest text-center">Plataformas en producción</div>
+                <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest text-center">Proyectos en línea</div>
               </div>
             </div>
           </div>
@@ -112,7 +112,7 @@ export default function PortfolioWebPage() {
             icon={<Boxes className="h-4 w-4" />}
             eyebrow="Productos propios"
             title="Plataformas que desarrollamos y operamos"
-            subtitle="ERP y SaaS construidos por Teo Labs, en producción y con clientes activos."
+            subtitle="ERP y SaaS construidos por Teo Labs. Todos están en línea; si alguno está en marcha blanca o por abrir, lo decimos."
           />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {productos.map((project) => (
@@ -174,7 +174,7 @@ export default function PortfolioWebPage() {
           {/* Enhanced CTA Section */}
           <div className="mt-32 relative group">
             <div className="absolute -inset-1 bg-brand-gradient rounded-panel blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
-            <div className="relative p-12 md:p-20 rounded-panel bg-white border border-border/50 text-center overflow-hidden">
+            <div className="relative p-8 md:p-20 rounded-panel bg-card border border-border/50 text-center overflow-hidden">
               <div className="absolute top-0 right-0 p-12 opacity-5">
                 <Rocket className="h-64 w-64 text-primary" />
               </div>
@@ -185,16 +185,15 @@ export default function PortfolioWebPage() {
                 </div>
                 
                 <h2 className="text-4xl md:text-6xl font-bold font-headline tracking-tighter leading-none max-w-3xl mx-auto">
-                  ¿Listo para convertir tu <br />
-                  <span className="text-primary">Visión en Software?</span>
+                  ¿Tu empresa necesita algo así?
                 </h2>
                 
                 <p className="text-muted-foreground text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed">
-                  No construimos solo páginas, creamos herramientas de crecimiento masivo para empresas ambiciosas.
+                  Cuéntanos qué quieres resolver. Te respondemos en menos de 48 horas, con alcance y precio por escrito antes de empezar.
                 </p>
                 
                 <div className="pt-6">
-                  <Button asChild size="lg" className="h-16 px-12 rounded-2xl bg-primary text-white font-bold text-xl shadow-primary/30 transition-all group">
+                  <Button asChild size="lg" className="h-16 w-full px-6 sm:w-auto sm:px-12 rounded-2xl bg-primary text-white font-bold text-xl shadow-primary/30 transition-all group">
                     <Link href="/#contact" className="flex items-center gap-3">
                       Cotizar proyecto
                       <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-2" />
@@ -241,7 +240,7 @@ function SectionHeading({
 function RealProjectCard({ project }: { project: Project }) {
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-panel border border-border/40 bg-canvas transition-all duration-500 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.1)] hover:-translate-y-2">
-      <div className="relative h-64 w-full overflow-hidden">
+      <div className="relative aspect-[16/10] w-full overflow-hidden">
         <ProjectThumb project={project} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       </div>
@@ -266,7 +265,7 @@ function RealProjectCard({ project }: { project: Project }) {
         </p>
         {project.fact && (
           <p className="mb-6 flex items-start gap-1.5 text-sm font-semibold">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-green" aria-hidden="true" />
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
             {project.fact}
           </p>
         )}

@@ -23,8 +23,8 @@ resolver dos trabajos a la vez.
 entender en segundos qué hace Teo Labs, cuánto cuesta, y poder cotizar sin hablar con
 nadie todavía:
 
-- ¿Cuánto cuesta una página web o una tienda online? *(precios publicados, en pesos)*
-- ¿Esto ya funciona en empresas reales? *(portafolio con productos en producción)*
+- ¿Cuánto cuesta una página web o una tienda online? *(precios publicados, netos y con el total con IVA)*
+- ¿Esto ya funciona en empresas reales? *(portafolio que se puede abrir)*
 - ¿Qué es un agente de IA y para qué me sirve? *(se prueba ahí mismo, en vivo)*
 - ¿Cómo empiezo? *(cotizador de tres pasos, respuesta en menos de 48 horas)*
 
@@ -40,10 +40,11 @@ equipo genera con IA el mensaje de avance listo para mandar por WhatsApp.
 | Sección | Qué hace |
 |---|---|
 | **Portada** | Propuesta de valor, clientes, servicios con precios, agentes de IA, proyectos, testimonios, preguntas frecuentes y contacto, en una sola página renderizada en el servidor. |
-| **Servicios y precios** | Web corporativa ($80.000), e-commerce en tres niveles ($180.000 / $230.000 / $280.000) y lo que se cotiza: agentes de IA, CRM, ERP y apps a medida. |
+| **Servicios y precios** | Web corporativa ($80.000 + IVA), e-commerce en tres niveles ($290.000 / $450.000 / $690.000 + IVA) y mantención anual ($60.000 + IVA) con lo que incluye, siempre con el total al lado, y lo que se cotiza: agentes de IA, CRM, ERP y apps a medida. Todos los precios salen de `src/lib/precios.ts`. |
+| **Una página por servicio** (`/servicios/*`) | Páginas web, tiendas online, agentes de IA, CRM y ERP: para quién sirve, qué incluye, precio, proyectos que lo respaldan y preguntas. |
 | **Asesor de IA en vivo** | "Prueba un agente ahora": responde dudas sobre servicios y precios con Gemini, con la misma base de conocimiento que usa el equipo. Es a la vez atención y demostración del producto. |
 | **Cotizador** | Asistente de tres pasos (tipo de proyecto, presupuesto y plazo, datos de contacto) con validación en cada paso. La solicitud queda guardada en Supabase y llega por correo. |
-| **Portafolio** (`/portafolio-web`) | Productos propios en producción (PAGNOL, Gestión de Obras, Fruto, Hungry Ape) y sitios de clientes. |
+| **Portafolio** (`/portafolio-web`) | Productos propios y sitios de clientes, con captura y enlace; si algo está en marcha blanca o por abrir, lo dice. |
 | **Demos** (`/demo/*`) | Maquetas navegables por rubro: boutique, clínica, fitness, inmobiliaria, estudio jurídico y logística. Fuera del buscador (`noindex`). |
 | **Legales** | Política de privacidad y términos de uso escritos para la ley chilena, con resumen en lenguaje simple. |
 | **WhatsApp directo** | Botón flotante y llamada a la acción en celular. |
@@ -199,6 +200,7 @@ src/
 │   ├── privacidad/ terminos/  legales
 │   ├── admin/                 panel: ingreso, inicio, solicitudes, proyectos, clientes y registro
 │   ├── admin/presupuestos/    presupuestos: lista, editor, catálogo, PDF y vista previa
+│   ├── servicios/[slug]/      una página por servicio
 │   ├── seguimiento/[id]/      página privada de avance para el cliente
 │   ├── presupuesto/[id]/      presupuesto del cliente: ver, descargar y aceptar
 │   ├── api/avisos/            tarea diaria de avisos de vencimiento
@@ -216,7 +218,7 @@ src/
 ├── instrumentation.ts         errores del servidor al registro
 └── middleware.ts              sesión de /admin
 
-public/                        logos de clientes y llms.txt
+public/                        logos y capturas de los proyectos
 ```
 
 ---
