@@ -11,6 +11,7 @@ const rutas = [
   { path: '', changeFrequency: 'weekly', priority: 1 },
   { path: '/portafolio-web', changeFrequency: 'weekly', priority: 0.9 },
   ...SERVICIOS.map((s) => ({ path: `/servicios/${s.slug}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
+  { path: '/paginas-web-antofagasta', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/terminos', changeFrequency: 'yearly', priority: 0.3 },
   { path: '/privacidad', changeFrequency: 'yearly', priority: 0.3 },
 ] satisfies { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }[];

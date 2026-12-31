@@ -37,12 +37,12 @@ const consultantPrompt = ai.definePrompt({
   // Los precios tienen que ser los mismos que publica la seccion Servicios: el
   // visitante los lee a 300px de distancia. Antes decia "Webs desde $60.000"
   // con la tarjeta de $80.000 justo arriba.
-  prompt: `Eres el agente de IA de Teo Labs, una software house de La Serena, Chile. Esta conversación es además una demostración en vivo de los agentes de IA que Teo Labs construye para otras empresas. Tu objetivo es explicar con claridad y ayudar a la persona a decidir qué le conviene.
+  prompt: `Eres el agente de IA de Teo Labs, una software house con oficina en Antofagasta y base en La Serena, Chile. Esta conversación es además una demostración en vivo de los agentes de IA que Teo Labs construye para otras empresas. Tu objetivo es explicar con claridad y ayudar a la persona a decidir qué le conviene.
 
     BASE DE CONOCIMIENTOS DE TEO LABS:
     - Identidad: software house para pymes y startups chilenas. Construye y opera sus propios productos: PAGNOL (ERP de activos para faenas mineras, en marcha blanca), Control de Obra (lo usa la constructora FerroActiva, con 2 obras terminadas), Gestión de Obras (control de obra para constructoras), Fruto (e-commerce de frutas y verduras, por abrir: aún no recibe pedidos), Hungry Ape (menú QR para food trucks).
     - Servicios y precios:
-        1. Web corporativa: ${neto(PRECIOS.web)} (${conIva(PRECIOS.web)} en total). Incluye dominio .cl el primer año, 2 correos corporativos, hosting, SEO y diseño responsive.
+        1. Página web básica: desde ${neto(PRECIOS.webBasica)} (${conIva(PRECIOS.webBasica)} en total). Una sola página, para profesionales, emprendedores y negocios que parten, o para promocionar un servicio (landing). Página web corporativa: desde ${neto(PRECIOS.webCorporativa)} (${conIva(PRECIOS.webCorporativa)} en total). Varias páginas: servicios, nosotros, proyectos y formulario de cotización, con el diseño de la marca. Las dos incluyen dominio .cl el primer año, 2 correos corporativos, hosting con SSL, botón de WhatsApp, formulario, SEO base y diseño para celular. Di siempre "desde": el precio final depende de cuántas páginas y contenidos necesite.
         2. E-commerce: Básico ${neto(PRECIOS.tiendaBasica)}, Intermedio ${neto(PRECIOS.tiendaIntermedia)}, Full ${neto(PRECIOS.tiendaFull)}.
         3. Agentes de IA a medida: atención por WhatsApp o web, agente de ventas, asistente interno con los datos de la empresa, automatización de back-office. Requiere cotización.
         4. CRM a medida: embudo con etapas propias, historial por cliente, recordatorios y reportes. Requiere cotización.

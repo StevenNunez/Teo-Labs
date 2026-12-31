@@ -5,8 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import {
   Check,
   ArrowRight,
-  Globe,
-  ShoppingCart,
   Zap,
   ChevronDown,
   Boxes,
@@ -20,7 +18,7 @@ import { cn } from '@/lib/utils';
 import Mantencion from '@/components/ui/mantencion';
 import SectionHeading from '@/components/ui/section-heading';
 import { DEFAULT_STEPS } from '@/lib/admin-types';
-import { PLANES_TIENDA, PRECIOS, conIva, neto, pesos } from '@/lib/precios';
+import { PLANES_TIENDA, PLANES_WEB, PRECIOS, conIva, neto, pesos } from '@/lib/precios';
 
 /**
  * Servicios, en dos carriles.
@@ -41,38 +39,22 @@ import { PLANES_TIENDA, PRECIOS, conIva, neto, pesos } from '@/lib/precios';
 
 
 const webPlans = [
-  {
-    id: 'static',
-    icon: <Globe className="h-8 w-8 text-primary" />,
-    title: 'Webs corporativas',
-    price: PRECIOS.web,
-    from: false,
-    href: '/servicios/paginas-web',
-    description: 'Tu empresa en internet, con dominio, correos y hosting resueltos.',
-    features: [
-      'Dominio .cl incluido (primer año)',
-      '2 correos corporativos',
-      'Hosting de alta velocidad incluido',
-      'SEO base para aparecer en Google',
-      'Diseño adaptado a celular',
-    ],
+  ...PLANES_WEB.map((p) => ({
+    id: p.title,
+    title: p.title,
+    price: p.precio,
+    href: '/servicios/paginas-web#planes',
+    description: p.para,
+    features: p.features,
     highlight: false,
-  },
+  })),
   {
     id: 'ecommerce',
-    icon: <ShoppingCart className="h-8 w-8 text-primary" />,
-    title: 'E-commerce',
+    title: 'Tienda online',
     price: PRECIOS.tiendaBasica,
-    from: true,
     href: '/servicios/tiendas-online',
-    description: 'Tu tienda con carrito, pagos online y un panel para manejarla.',
-    features: [
-      'Pasarelas de pago integradas',
-      'Dominio .cl, correos y hosting anual',
-      'Gestión de productos',
-      'Panel de administración',
-      'Certificado SSL de seguridad',
-    ],
+    description: 'Para vender por internet con catálogo, carrito, pagos y un panel que manejas tú.',
+    features: PLANES_TIENDA[0].features,
     highlight: true,
   },
 ];
@@ -114,18 +96,18 @@ export default function ServicesSection() {
         <SectionHeading
           eyebrow="Servicios"
           title="Dos formas de trabajar con nosotros"
-          lead="Presencia digital con precio cerrado, o ingeniería a medida para operaciones que necesitan su propio sistema."
+          lead="Presencia digital con precios a la vista, o ingeniería a medida para operaciones que necesitan su propio sistema."
         />
 
         {/* ---------------- Carril 1: presencia digital ---------------- */}
         <div className="mb-8 border-t border-border pt-6">
           <h3 className="font-headline text-2xl md:text-3xl font-bold tracking-tight">Presencia digital</h3>
           <p className="text-muted-foreground">
-            Precio de lista, sin reuniones previas. Entregamos y quedas andando.
+            Precios de partida a la vista. El precio final va por escrito antes de empezar.
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 items-stretch">
+        <div className="grid gap-6 lg:grid-cols-3 items-stretch">
           {webPlans.map((service) => (
             <div
               key={service.id}
@@ -159,14 +141,14 @@ export default function ServicesSection() {
                   </div>
                 )}
 
-                <CardHeader className="p-8 pb-6">
+                <CardHeader className="p-7 pb-6">
                   <CardTitle className="text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
                     {service.title}
                   </CardTitle>
 
                   {/* El precio, del tamano que merece. */}
-                  <p className="pt-4 font-headline text-[2rem] sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] leading-none">
-                    {service.from && 'Desde '}
+                  <p className="pt-4 font-headline text-[2rem] sm:text-4xl xl:text-5xl font-bold tracking-[-0.03em] leading-none">
+                    <span className="mb-2 block text-base font-semibold tracking-normal">Desde</span>
                     {pesos(service.price)}
                     <span className="ml-2 whitespace-nowrap align-middle text-base font-semibold tracking-normal text-foreground">
                       + IVA
@@ -179,7 +161,7 @@ export default function ServicesSection() {
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="p-8 pt-0 flex-1">
+                <CardContent className="p-7 pt-0 flex-1">
                   <AnimatePresence mode="wait">
                     {showsSubPlans && service.id === 'ecommerce' ? (
                       <motion.div
@@ -220,7 +202,7 @@ export default function ServicesSection() {
                   </AnimatePresence>
                 </CardContent>
 
-                <div className="p-8 pt-0 mt-auto space-y-3">
+                <div className="p-7 pt-0 mt-auto space-y-3">
                   <Link
                     href={service.href}
                     className="inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"

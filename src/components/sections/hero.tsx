@@ -20,7 +20,7 @@ import { PRECIOS, neto } from '@/lib/precios';
 const TRUST = [
   'Respuesta en menos de 48 horas',
   'Alcance y precio por escrito antes de empezar',
-  `Páginas web por ${neto(PRECIOS.web)}`,
+  `Páginas web desde ${neto(PRECIOS.webBasica)}`,
 ];
 
 // Primero el que ya usa una empresa. Fruto no va mientras no abra: bajo

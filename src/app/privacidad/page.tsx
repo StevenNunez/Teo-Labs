@@ -30,7 +30,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         <strong className="text-foreground">TEO LABS SpA</strong>, RUT 78.518.165-4, software house con
-        base en La Serena, Región de Coquimbo, Chile, es responsable del tratamiento de los datos que
+        oficina en Antofagasta y base en La Serena, Chile, es responsable del tratamiento de los datos que
         se recogen en teolabs.app. Para cualquier consulta sobre esta
         política o sobre tus datos, escríbenos a{' '}
         <a href={`mailto:${CONTACT}`} className="font-semibold text-foreground underline underline-offset-2">

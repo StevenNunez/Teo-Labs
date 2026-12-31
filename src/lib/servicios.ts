@@ -1,4 +1,5 @@
 import { MANTENCION_CUBRE, PRECIOS, conIva, neto } from '@/lib/precios';
+import { CIUDADES } from '@/lib/site-url';
 
 /**
  * Una pagina por servicio (/servicios/<slug>).
@@ -20,7 +21,8 @@ export type Servicio = {
   incluye: { titulo: string; detalle: string }[];
   /** Sin precio = se cotiza. */
   precio?: { valor: number; desde?: boolean; nota: string };
-  planesTienda?: boolean;
+  /** Que planes muestra (PLANES_WEB o PLANES_TIENDA de lib/precios). */
+  planes?: 'web' | 'tienda';
   /** ids de lib/projects que lo respaldan. */
   proyectos: string[];
   preguntas: { q: string; a: string }[];
@@ -44,10 +46,10 @@ export const SERVICIOS: Servicio[] = [
   {
     slug: 'paginas-web',
     nombre: 'Páginas web',
-    titulo: `Páginas web para pymes en Chile por ${neto(PRECIOS.web)}`,
-    descripcion: `Página web corporativa por ${neto(PRECIOS.web)}, con dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular.`,
+    titulo: `Páginas web para pymes en Chile desde ${neto(PRECIOS.webBasica)}`,
+    descripcion: `Página web básica desde ${neto(PRECIOS.webBasica)} y corporativa desde ${neto(PRECIOS.webCorporativa)}, con dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular.`,
     h1: 'Tu empresa en internet, con todo resuelto',
-    lead: 'Una página clara, rápida y con tu marca, para que quien te busca entienda qué haces y te escriba. Dominio, correos y hosting van incluidos.',
+    lead: 'Una página clara, rápida y con tu marca, para que quien te busca entienda qué haces y te escriba. Dominio, correos y hosting van incluidos en los dos planes.',
     sirveSi: [
       'Te buscan en Google y no apareces, o aparece algo antiguo.',
       'Mandas cotizaciones desde un correo gratuito y quieres uno con tu marca.',
@@ -58,18 +60,28 @@ export const SERVICIOS: Servicio[] = [
       { titulo: '2 correos corporativos', detalle: 'Con el nombre de tu empresa.' },
       { titulo: 'Hosting', detalle: 'La publicamos nosotros, con conexión segura.' },
       { titulo: 'Diseño adaptado a celular', detalle: 'Se ve bien en cualquier pantalla.' },
+      { titulo: 'WhatsApp y formulario', detalle: 'Quien te visita te escribe con un toque.' },
       { titulo: 'SEO base', detalle: 'La dejamos lista para que Google la lea.' },
     ],
-    precio: { valor: PRECIOS.web, nota: 'Precio de lista de la web corporativa.' },
+    precio: { valor: PRECIOS.webBasica, desde: true, nota: `La página corporativa parte en ${neto(PRECIOS.webCorporativa)}.` },
+    planes: 'web',
     proyectos: ['grupo-valar', 'plumber-servicios', 'constructora-recarp', 'irarrazaval'],
     preguntas: [
       {
         q: '¿El precio incluye IVA?',
-        a: `No: el valor es neto. ${neto(PRECIOS.web)} son ${conIva(PRECIOS.web)} en total.`,
+        a: `No: son valores netos. Con IVA, la página básica parte en ${conIva(PRECIOS.webBasica)} y la corporativa en ${conIva(PRECIOS.webCorporativa)}.`,
       },
       {
-        q: '¿Trabajan solo en La Serena?',
-        a: 'Nuestra base está en La Serena, pero trabajamos con empresas de todo Chile: hoy tenemos clientes en Antofagasta, Los Ángeles y la Región de Coquimbo.',
+        q: '¿Por qué dice "desde"?',
+        a: 'Porque depende de cuántas páginas y contenidos necesitas. Antes de empezar recibes el alcance y el precio final por escrito.',
+      },
+      {
+        q: '¿Me sirve la básica o necesito la corporativa?',
+        a: 'Si lo tuyo se explica en una página, o quieres promocionar un solo servicio en Google o Instagram, basta la básica. Si tienes varios servicios, trabajos que mostrar o te piden información antes de cotizar, conviene la corporativa.',
+      },
+      {
+        q: '¿En qué ciudades trabajan?',
+        a: `Estamos en ${CIUDADES} y trabajamos con empresas de todo Chile: hoy tenemos clientes en Antofagasta, Los Ángeles y la Región de Coquimbo.`,
       },
       MANTENCION,
     ],
@@ -87,12 +99,13 @@ export const SERVICIOS: Servicio[] = [
       'Necesitas saber qué queda en stock sin revisar una planilla.',
     ],
     incluye: [
+      { titulo: 'Catálogo con categorías', detalle: 'Cada producto con sus fotos, precio y descripción.' },
       { titulo: 'Carrito y pagos online', detalle: 'El cliente elige y paga sin tener que escribirte.' },
       { titulo: 'Panel de administración', detalle: 'Productos, precios y pedidos en un solo lugar.' },
       { titulo: 'Gestión de productos y stock', detalle: 'La gestión avanzada de stock parte en el plan Intermedio.' },
       { titulo: 'Dominio, correos y hosting', detalle: 'Dominio .cl, 5 correos corporativos y hosting anual.' },
     ],
-    planesTienda: true,
+    planes: 'tienda',
     proyectos: ['fruto', 'hungry-ape'],
     preguntas: [
       {

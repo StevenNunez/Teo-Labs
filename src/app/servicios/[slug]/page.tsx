@@ -7,8 +7,9 @@ import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
 import Mantencion from '@/components/ui/mantencion';
+import Planes from '@/components/ui/planes';
 import ProjectLogo from '@/components/ui/project-logo';
-import { PLANES_TIENDA, conIva, pesos } from '@/lib/precios';
+import { PLANES_TIENDA, PLANES_WEB, conIva, pesos } from '@/lib/precios';
 import { PROJECTS } from '@/lib/projects';
 import { SERVICIOS, servicioPorSlug } from '@/lib/servicios';
 import { SITE_URL } from '@/lib/site-url';
@@ -45,11 +46,12 @@ export default async function ServicioPage({ params }: Props) {
   if (!s) notFound();
 
   const proyectos = s.proyectos.flatMap((id) => PROJECTS.filter((p) => p.id === id));
+  const planes = s.planes && { web: PLANES_WEB, tienda: PLANES_TIENDA }[s.planes];
   const url = `${SITE_URL}/servicios/${s.slug}`;
-  const oferta = (price: number, name?: string) => ({
+  const oferta = (price: number, name: string, desde?: boolean) => ({
     '@type': 'Offer',
-    ...(name && { name }),
-    priceSpecification: { '@type': 'PriceSpecification', price, priceCurrency: 'CLP', valueAddedTaxIncluded: false },
+    name,
+    priceSpecification: { '@type': 'PriceSpecification', ...(desde ? { minPrice: price } : { price }), priceCurrency: 'CLP', valueAddedTaxIncluded: false },
   });
   const jsonLd = [
     {
@@ -60,8 +62,7 @@ export default async function ServicioPage({ params }: Props) {
       url,
       areaServed: { '@type': 'Country', name: 'Chile' },
       provider: { '@id': `${SITE_URL}/#organization` },
-      ...(s.precio && { offers: oferta(s.precio.valor) }),
-      ...(s.planesTienda && { offers: PLANES_TIENDA.map((p) => oferta(p.precio, p.title)) }),
+      ...(planes && { offers: planes.map((p) => oferta(p.precio, p.title, p.desde)) }),
     },
     {
       '@context': 'https://schema.org',
@@ -158,37 +159,19 @@ export default async function ServicioPage({ params }: Props) {
           </div>
         </section>
 
-        {s.planesTienda && (
+        {planes && (
           <section id="planes">
             <div className="container px-4 md:px-6">
-              <h2 className={TITULO}>Los tres planes</h2>
+              <h2 className={TITULO}>{s.planes === 'web' ? 'Elige tu página' : 'Los tres planes'}</h2>
               <p className="mt-4 text-lg text-muted-foreground">Valores netos. Debajo de cada uno, el total con IVA.</p>
-              <div className="mt-10 grid gap-6 md:grid-cols-3">
-                {PLANES_TIENDA.map((p) => (
-                  <div key={p.title} className="min-w-0 rounded-panel border border-border bg-card p-7">
-                    <h3 className="text-lg font-bold">{p.title}</h3>
-                    <p className="mt-3 font-headline text-4xl font-bold tracking-tight">
-                      {pesos(p.precio)} <span className="text-base font-semibold">+ IVA</span>
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">{conIva(p.precio)} con IVA</p>
-                    <ul className="mt-6">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex gap-3 border-t border-border py-3 text-[15px]">
-                          <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              <Planes planes={planes} className="mt-10" />
             </div>
           </section>
         )}
 
         {/* Solo en webs y tiendas: en un sistema a medida va en la propuesta. */}
-        {(s.precio || s.planesTienda) && (
-          <section id="mantencion" className={s.planesTienda ? 'pt-0' : undefined}>
+        {planes && (
+          <section id="mantencion" className="pt-0">
             <div className="container px-4 md:px-6">
               <Mantencion />
             </div>

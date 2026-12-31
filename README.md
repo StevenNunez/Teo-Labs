@@ -15,7 +15,7 @@ Un producto de **[Teo Labs](https://www.teolabs.app)** ®
 
 ## De qué se trata
 
-Teo Labs es una software house de La Serena que construye software propio para pymes y
+Teo Labs es una software house de Antofagasta y La Serena que construye software propio para pymes y
 startups: páginas web, tiendas online, CRM, ERP y agentes de IA. El sitio tiene que
 resolver dos trabajos a la vez.
 
@@ -40,8 +40,9 @@ equipo genera con IA el mensaje de avance listo para mandar por WhatsApp.
 | Sección | Qué hace |
 |---|---|
 | **Portada** | Propuesta de valor, clientes, servicios con precios, agentes de IA, proyectos, testimonios, preguntas frecuentes y contacto, en una sola página renderizada en el servidor. |
-| **Servicios y precios** | Web corporativa ($80.000 + IVA), e-commerce en tres niveles ($290.000 / $450.000 / $690.000 + IVA) y mantención anual ($60.000 + IVA) con lo que incluye, siempre con el total al lado, y lo que se cotiza: agentes de IA, CRM, ERP y apps a medida. Todos los precios salen de `src/lib/precios.ts`. |
+| **Servicios y precios** | Página web básica (desde $80.000 + IVA) y corporativa (desde $120.000 + IVA), e-commerce en tres niveles ($290.000 / $450.000 / $690.000 + IVA) y mantención anual ($60.000 + IVA) con lo que incluye, siempre con el total al lado, y lo que se cotiza: agentes de IA, CRM, ERP y apps a medida. Todos los precios salen de `src/lib/precios.ts`. |
 | **Una página por servicio** (`/servicios/*`) | Páginas web, tiendas online, agentes de IA, CRM y ERP: para quién sirve, qué incluye, precio, proyectos que lo respaldan y preguntas. |
+| **Página por ciudad** (`/paginas-web-antofagasta`) | Páginas web para empresas de Antofagasta, con un trabajo real de la zona y los dos planes. |
 | **Asesor de IA en vivo** | "Prueba un agente ahora": responde dudas sobre servicios y precios con Gemini, con la misma base de conocimiento que usa el equipo. Es a la vez atención y demostración del producto. |
 | **Cotizador** | Asistente de tres pasos (tipo de proyecto, presupuesto y plazo, datos de contacto) con validación en cada paso. La solicitud queda guardada en Supabase y llega por correo. |
 | **Portafolio** (`/portafolio-web`) | Productos propios y sitios de clientes, con captura y enlace; si algo está en marcha blanca o por abrir, lo dice. |

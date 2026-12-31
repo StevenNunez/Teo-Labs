@@ -63,17 +63,18 @@ export const metadata: Metadata = {
     // Las paginas internas ponen solo su nombre y esto agrega la marca.
     template: '%s | Teo Labs',
   },
-  description: `Páginas web por ${neto(PRECIOS.web)}, tiendas online, agentes de IA, CRM y ERP a medida para pymes de La Serena y todo Chile. Precio por escrito antes de empezar.`,
+  description: `Páginas web desde ${neto(PRECIOS.webBasica)}, tiendas online, agentes de IA, CRM y ERP a medida para pymes de Antofagasta, La Serena y todo Chile. Precio por escrito antes de empezar.`,
   keywords: [
     'Agentes de IA para empresas',
     'CRM a medida Chile',
     'Chatbot WhatsApp para empresas',
     'Desarrollo de Software Chile',
-    'Desarrollo de Aplicaciones La Serena',
+    'Páginas web Antofagasta',
+    'Páginas web La Serena',
     'Software a medida para Pymes',
     'Soluciones digitales para Startups',
     'Optimización de procesos empresariales',
-    'Teo Labs La Serena',
+    'Teo Labs Antofagasta',
     'Desarrollo web profesional Chile'
   ],
   authors: [{ name: 'Teo Labs' }],
@@ -133,12 +134,10 @@ const jsonLd = {
   telephone: '+56930938222',
   priceRange: '$$',
   slogan: 'Desde tu página web hasta el sistema que ordena tu empresa',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'La Serena',
-    addressRegion: 'Coquimbo',
-    addressCountry: 'CL',
-  },
+  address: [
+    { '@type': 'PostalAddress', addressLocality: 'Antofagasta', addressRegion: 'Antofagasta', addressCountry: 'CL' },
+    { '@type': 'PostalAddress', addressLocality: 'La Serena', addressRegion: 'Coquimbo', addressCountry: 'CL' },
+  ],
   areaServed: {
     '@type': 'Country',
     name: 'Chile',
@@ -149,7 +148,8 @@ const jsonLd = {
     '@type': 'OfferCatalog',
     name: 'Servicios de Teo Labs',
     itemListElement: [
-      { name: 'Web corporativa', price: PRECIOS.web },
+      { name: 'Página web básica', price: PRECIOS.webBasica },
+      { name: 'Página web corporativa', price: PRECIOS.webCorporativa },
       { name: 'E-commerce', price: PRECIOS.tiendaBasica },
       { name: 'Agentes de IA a medida' },
       { name: 'CRM a medida' },
@@ -161,10 +161,10 @@ const jsonLd = {
       ...(price && {
         priceSpecification: {
           '@type': 'PriceSpecification',
-          price,
+          // Todos son "desde".
+          minPrice: price,
           priceCurrency: 'CLP',
           valueAddedTaxIncluded: false,
-          ...(name === 'E-commerce' && { minPrice: price }),
         },
       }),
     })),

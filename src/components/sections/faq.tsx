@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import SectionHeading from '@/components/ui/section-heading';
 import { MANTENCION_CUBRE, PRECIOS, conIva, neto } from '@/lib/precios';
+import { CIUDADES } from '@/lib/site-url';
 
 /**
  * Preguntas frecuentes, justo antes de Contacto.
  *
  * Es donde el visitante decide si escribe o no, y las dudas que lo frenan son
  * siempre las mismas: cuanto cuesta, cuanto demoran en responder, si trabajan
- * fuera de La Serena, que pasa despues de la entrega. Cada respuesta sale de
+ * en otras ciudades, que pasa despues de la entrega. Cada respuesta sale de
  * algo que el sitio ya publica (Servicios, Contacto, el portafolio) o que el
  * agente de IA ya informa (la mantencion): nada nuevo prometido aca.
  *
@@ -18,7 +19,7 @@ import { MANTENCION_CUBRE, PRECIOS, conIva, neto } from '@/lib/precios';
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
   {
     q: '¿Cuánto cuesta una página web?',
-    a: `Una web corporativa cuesta ${neto(PRECIOS.web)} (${conIva(PRECIOS.web)} en total) e incluye dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular. Las tiendas online cuestan ${neto(PRECIOS.tiendaBasica)} (Básico), ${neto(PRECIOS.tiendaIntermedia)} (Intermedio) y ${neto(PRECIOS.tiendaFull)} (Full).`,
+    a: `La página básica parte en ${neto(PRECIOS.webBasica)} (${conIva(PRECIOS.webBasica)} en total) y la corporativa, con varias páginas, en ${neto(PRECIOS.webCorporativa)} (${conIva(PRECIOS.webCorporativa)} en total). Las dos incluyen dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular. Las tiendas online cuestan ${neto(PRECIOS.tiendaBasica)} (Básico), ${neto(PRECIOS.tiendaIntermedia)} (Intermedio) y ${neto(PRECIOS.tiendaFull)} (Full).`,
     link: { href: '/servicios/tiendas-online#planes', label: 'Ver qué incluye cada plan de tienda' },
   },
   {
@@ -30,8 +31,8 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
     a: 'En menos de 48 horas, por el formulario o por WhatsApp, y te responde una persona del equipo.',
   },
   {
-    q: '¿Trabajan solo en La Serena?',
-    a: 'Nuestra base está en La Serena, pero trabajamos con empresas de todo Chile: hoy tenemos clientes en Antofagasta, Los Ángeles y la Región de Coquimbo.',
+    q: '¿En qué ciudades trabajan?',
+    a: `Estamos en ${CIUDADES} y trabajamos con empresas de todo Chile: hoy tenemos clientes en Antofagasta, Los Ángeles y la Región de Coquimbo.`,
     link: { href: '/portafolio-web', label: 'Ver los proyectos' },
   },
   {

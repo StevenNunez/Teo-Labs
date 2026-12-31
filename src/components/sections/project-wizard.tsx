@@ -75,7 +75,7 @@ type WizardData = z.infer<typeof wizardSchema>;
  * para hacerles lugar: se cotizan igual y el detalle sale en la llamada.
  */
 const PROJECT_TYPES = [
-  { id: 'Web Corporativa', icon: Building2, label: 'Web o landing', hint: 'Presencia de tu empresa' },
+  { id: 'Web Corporativa', icon: Building2, label: 'Web o landing', hint: 'Básica o corporativa' },
   { id: 'E-commerce', icon: ShoppingCart, label: 'E-commerce', hint: 'Tienda con pagos online' },
   { id: 'Agente IA', icon: Brain, label: 'Agente de IA', hint: 'Atiende y automatiza' },
   { id: 'CRM', icon: Users, label: 'CRM', hint: 'Clientes y ventas en orden' },
@@ -84,7 +84,7 @@ const PROJECT_TYPES = [
 ];
 
 /**
- * Rangos alineados con los precios reales del sitio (webs desde $60.000).
+ * Rangos alineados con los precios reales del sitio (lib/precios.ts).
  * "Aún no lo defino" existe a proposito: obligar a declarar presupuesto antes
  * de hablar espanta justamente a los proyectos grandes que todavia no tienen
  * una cifra cerrada.

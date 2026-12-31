@@ -13,4 +13,7 @@ export const SITE_NAME = 'Teo Labs';
 export const SITE_DESCRIPTION =
   'Desarrollo de software a medida para pymes y startups: agentes de IA, CRM, ERP, ' +
   'aplicaciones web, e-commerce, apps móviles y automatización de procesos. ' +
-  'La Serena, Chile.';
+  'Antofagasta y La Serena, Chile.';
+
+/** Donde esta Teo Labs, con la oficina primero. Lo leen los textos que nombran la ciudad. */
+export const CIUDADES = 'Antofagasta y La Serena';

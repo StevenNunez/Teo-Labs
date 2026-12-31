@@ -163,7 +163,7 @@ export default function SplashScreen({ onComplete }: { onComplete?: () => void }
               />
             </div>
             <span className="text-[10px] font-semibold tracking-[0.4em] md:tracking-[0.5em] text-muted-foreground uppercase text-center">
-              Software a medida · La Serena, Chile
+              Antofagasta · La Serena · Chile
             </span>
           </motion.div>
         </motion.div>

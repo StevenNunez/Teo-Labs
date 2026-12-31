@@ -32,7 +32,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Los precios publicados (por ejemplo, la web corporativa o los planes de e-commerce) están en
+          Los precios publicados (por ejemplo, los planes de página web o de e-commerce) están en
           pesos chilenos, son netos (se les suma el IVA) y son valores de referencia de cada plan. Pueden cambiar sin aviso previo, y no
           constituyen por sí solos una oferta vinculante.
         </p>

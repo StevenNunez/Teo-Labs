@@ -11,7 +11,9 @@
 export const IVA = 0.19;
 
 export const PRECIOS = {
-  web: 80000,
+  /** Los dos planes de pagina web parten desde aca; el final va en la propuesta. */
+  webBasica: 80000,
+  webCorporativa: 120000,
   tiendaBasica: 290000,
   tiendaIntermedia: 450000,
   tiendaFull: 690000,
@@ -44,21 +46,68 @@ export const MANTENCION_NO_INCLUYE = 'No incluye secciones o funciones nuevas ni
 export const MANTENCION_CUBRE =
   'dominio y hosting al día, actualizaciones de seguridad, respaldos, soporte ante fallas y cambios menores de contenido';
 
-export const PLANES_TIENDA = [
+export type Plan = { title: string; precio: number; desde?: boolean; para?: string; features: string[] };
+
+/**
+ * Antes habia un solo plan, "web corporativa", a $80.000: servia igual para un
+ * gasfiter que para una constructora. La Basica es una sola pagina; la
+ * Corporativa, un sitio con varias.
+ */
+export const PLANES_WEB: Plan[] = [
+  {
+    title: 'Página web básica',
+    precio: PRECIOS.webBasica,
+    desde: true,
+    para: 'Para profesionales, emprendedores y negocios que parten en internet, o para promocionar un solo servicio.',
+    features: [
+      'Una página con lo esencial: quién eres, qué haces y cómo contactarte',
+      'Botón de WhatsApp y formulario de contacto',
+      'Diseño adaptado a celular',
+      'Dominio .cl el primer año',
+      '2 correos con el nombre de tu empresa',
+      'Hosting y conexión segura (SSL)',
+    ],
+  },
+  {
+    title: 'Página web corporativa',
+    precio: PRECIOS.webCorporativa,
+    desde: true,
+    para: 'Para empresas que tienen que mostrar sus servicios y trabajos antes de que les pidan una cotización.',
+    features: [
+      'Todo lo de la página básica',
+      'Varias páginas: inicio, servicios, nosotros, proyectos y contacto',
+      'Cada servicio explicado en su propio espacio',
+      'Diseño con los colores y el estilo de tu marca',
+      'Formulario para recibir solicitudes de cotización',
+    ],
+  },
+];
+
+export const PLANES_TIENDA: Plan[] = [
   {
     title: 'Básico',
     precio: PRECIOS.tiendaBasica,
-    features: ['Dominio .cl incluido', '5 correos corporativos', 'Hosting anual', 'Carrito y pagos online', 'Gestión de productos'],
+    para: 'Para empezar a vender con tu propio catálogo.',
+    features: [
+      'Catálogo de productos con categorías',
+      'Carrito y medios de pago online',
+      'Gestión de productos, stock y pedidos',
+      'Botón de WhatsApp y formulario de contacto',
+      'Dominio .cl y 5 correos corporativos',
+      'Hosting anual y conexión segura (SSL)',
+    ],
   },
   {
     title: 'Intermedio',
     precio: PRECIOS.tiendaIntermedia,
-    features: ['Todo lo del plan Básico', 'Gestión de stock avanzada', 'SEO optimizado', 'Reportes de ventas', 'WhatsApp integrado'],
+    features: ['Todo lo del plan Básico', 'Gestión de stock avanzada', 'SEO optimizado', 'Reportes de ventas'],
+    para: 'Para tiendas con más productos y ventas todas las semanas.',
   },
   {
     title: 'Full',
     precio: PRECIOS.tiendaFull,
     // Decia "Soporte 24/7", y todo el sitio promete respuesta en 48 horas.
-    features: ['Todo lo del plan Intermedio', 'Multivendedor y categorías', 'Chat en vivo', 'App instalable (PWA)'],
+    features: ['Todo lo del plan Intermedio', 'Varios vendedores en la misma tienda', 'Chat en vivo', 'App instalable (PWA)'],
+    para: 'Para vender en equipo o reunir a varios vendedores.',
   },
 ];

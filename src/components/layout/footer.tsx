@@ -37,6 +37,7 @@ const footerLinks = {
     title: 'Servicios',
     links: [
       { label: 'Páginas web', href: '/servicios/paginas-web' },
+      { label: 'Páginas web en Antofagasta', href: '/paginas-web-antofagasta' },
       { label: 'Tiendas online', href: '/servicios/tiendas-online' },
       { label: 'Agentes de IA', href: '/servicios/agentes-de-ia' },
       { label: 'CRM a medida', href: '/servicios/crm-a-medida' },
@@ -213,7 +214,7 @@ export default function Footer() {
                 variant="footer-small"
                 className="font-wordmark text-[14px] font-bold normal-case tracking-wordmark"
               />
-              <span className="tracking-[0.35em]">· La Serena, Chile</span>
+              <span className="tracking-[0.35em]">· Antofagasta y La Serena, Chile</span>
             </div>
             <p className="text-[11px] tracking-[0.2em] uppercase text-white/50">
               TEO LABS SpA · RUT 78.518.165-4

@@ -20,7 +20,7 @@ export function GET() {
   const texto = `# Teo Labs
 
 > Software house chilena que desarrolla páginas web y software a medida para pymes.
-> Con base en La Serena, Región de Coquimbo, y servicio a todo Chile.
+> Con oficina en Antofagasta y base en La Serena, y servicio a todo Chile.
 > Razón social: TEO LABS SpA. Sitio oficial: ${SITE_URL}
 
 ## Servicios
@@ -29,7 +29,8 @@ ${servicios}
 
 ## Precios (netos, en pesos chilenos; a todos se les suma el IVA de 19 %)
 
-- Página web corporativa: ${neto(PRECIOS.web)}
+- Página web básica (una página): desde ${neto(PRECIOS.webBasica)}
+- Página web corporativa (varias páginas): desde ${neto(PRECIOS.webCorporativa)}
 - Tienda online: Básico ${neto(PRECIOS.tiendaBasica)}, Intermedio ${neto(PRECIOS.tiendaIntermedia)}, Full ${neto(PRECIOS.tiendaFull)}
 - Mantención anual de una web o tienda ya publicada: ${neto(PRECIOS.mantencion)} al año. Cubre ${MANTENCION_CUBRE}
 - Agentes de IA, CRM, ERP y software a medida: se cotizan por escrito antes de empezar
