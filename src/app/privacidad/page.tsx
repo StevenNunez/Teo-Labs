@@ -51,7 +51,7 @@ const sections: LegalSection[] = [
             <>
               <strong className="text-foreground">Formulario de cotización:</strong> tu nombre, correo
               electrónico y número de WhatsApp, más lo que respondes sobre tu proyecto (tipo, rango de
-              presupuesto, plazo y mensaje).
+              presupuesto, plazo y mensaje) y, si llegaste desde una red social o un buscador, cuál fue.
             </>,
             <>
               <strong className="text-foreground">Agente de IA de demostración:</strong> la pregunta que

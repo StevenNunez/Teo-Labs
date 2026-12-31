@@ -48,7 +48,7 @@ export interface Solicitud {
   name: string;
   email: string | null;
   whatsapp: string | null;
-  project_details: { type?: string; budget?: string; timeline?: string; message?: string } | null;
+  project_details: { type?: string; budget?: string; timeline?: string; message?: string; origen?: string } | null;
   estado: EstadoSolicitud;
   notas: string | null;
   client_id: string | null;

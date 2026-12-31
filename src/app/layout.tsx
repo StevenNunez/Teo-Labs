@@ -7,6 +7,8 @@ import CookieBanner from '@/components/layout/cookie-banner';
 import WhatsAppButton from '@/components/layout/whatsapp-button';
 import MobileCta from '@/components/layout/mobile-cta';
 import Analytics from '@/components/layout/analytics';
+import OrigenVisita from '@/components/layout/origen-visita';
+import { REDES } from '@/lib/redes';
 import { PRECIOS, neto } from '@/lib/precios';
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from '@/lib/site-url';
 
@@ -169,7 +171,7 @@ const jsonLd = {
   },
   // Solo perfiles confirmados como nuestros: github.com/teolabs es de otra
   // persona y no puede figurar como "la misma entidad" ante Google.
-  sameAs: ['https://cl.linkedin.com/company/teo-labs'],
+  sameAs: REDES.map((r) => r.href),
   knowsAbout: [
     'Agentes de inteligencia artificial',
     'CRM a medida',
@@ -222,6 +224,7 @@ export default function RootLayout({
         <WhatsAppButton />
         <MobileCta />
         <Analytics />
+        <OrigenVisita />
       </body>
     </html>
   );

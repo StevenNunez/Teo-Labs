@@ -46,8 +46,8 @@ function Ficha({ s }: { s: Solicitud }) {
         </div>
         <Badge className={`shrink-0 ${ESTILO[s.estado]}`}>{ESTADO_SOLICITUD[s.estado]}</Badge>
       </div>
-      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-        {([['Necesita', d.type], ['Presupuesto', d.budget], ['Plazo', d.timeline]] as const).map(
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        {([['Necesita', d.type], ['Presupuesto', d.budget], ['Plazo', d.timeline], ['Llegó desde', d.origen]] as const).map(
           ([k, v]) =>
             v && (
               <div key={k}>
@@ -142,7 +142,7 @@ export default function ListaSolicitudes({ solicitudes }: { solicitudes: Solicit
   }
   const cuantas = (e: EstadoSolicitud) => solicitudes.filter((s) => s.estado === e).length;
   const visibles = solicitudes.filter(
-    (s) => (estado === 'todas' || s.estado === estado) && coincide(busqueda, s.name, s.email, s.project_details?.type, s.project_details?.message)
+    (s) => (estado === 'todas' || s.estado === estado) && coincide(busqueda, s.name, s.email, s.project_details?.type, s.project_details?.message, s.project_details?.origen)
   );
   return (
     <>

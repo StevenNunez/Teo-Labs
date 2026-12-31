@@ -1,3 +1,4 @@
+import { REDES } from '@/lib/redes';
 import { MANTENCION_CUBRE, PRECIOS, neto } from '@/lib/precios';
 import { PROJECTS } from '@/lib/projects';
 import { SERVICIOS } from '@/lib/servicios';
@@ -42,7 +43,7 @@ ${productos}
 - Portafolio: ${SITE_URL}/portafolio-web
 - Correo: hola@teolabs.app
 - WhatsApp: +56 9 3093 8222
-- LinkedIn: https://cl.linkedin.com/company/teo-labs
+${REDES.map((r) => `- ${r.label}: ${r.href}`).join('\n')}
 - Respuesta en menos de 48 horas.
 `;
   return new Response(texto, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

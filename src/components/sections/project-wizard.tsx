@@ -28,6 +28,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
 import { track } from '@/components/layout/analytics';
+import { leerOrigen } from '@/lib/origen-visita';
 
 /**
  * Wizard de 3 pasos.
@@ -148,7 +149,7 @@ export default function ProjectWizard() {
     .filter((message): message is string => typeof message === 'string');
 
   const onSubmit = async (datos: WizardData) => {
-    const data = { ...datos, whatsapp: celular(datos.whatsapp) };
+    const data = { ...datos, whatsapp: celular(datos.whatsapp), origen: leerOrigen() };
     setIsSubmitting(true);
     try {
       if (supabase) {

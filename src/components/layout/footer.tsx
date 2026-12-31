@@ -1,5 +1,6 @@
 'use client';
 
+import { REDES } from '@/lib/redes';
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Heart } from 'lucide-react';
@@ -26,8 +27,8 @@ const BRAND_GRADIENT = ['#2F4BFF', '#8A5CFF'];
  *   ni CRM.
  * - Redes: solo las que son nuestras. `github.com/teolabs` es una cuenta de
  *   2017 de otra persona y la de X no estaba confirmada; un enlace a una
- *   cuenta ajena resta confianza. Las nuevas (Instagram, TikTok, Facebook) se
- *   suman aca cuando existan.
+ *   cuenta ajena resta confianza. Las nuevas se
+ *   suman en lib/redes cuando existan.
  * - Texto en mayuscula inicial: las mayusculas quedan solo para los rotulos
  *   chicos de cada columna, que ya las ponen por CSS.
  */
@@ -45,9 +46,9 @@ const footerLinks = {
   social: {
     title: 'Escríbenos',
     links: [
-      { label: 'LinkedIn', href: 'https://cl.linkedin.com/company/teo-labs' },
       { label: 'WhatsApp', href: 'https://wa.me/56930938222' },
       { label: 'hola@teolabs.app', href: 'mailto:hola@teolabs.app' },
+      ...REDES,
     ],
   },
   company: {
