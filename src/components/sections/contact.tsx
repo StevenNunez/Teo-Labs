@@ -92,14 +92,14 @@ export default function ContactSection() {
 
           <div className="relative min-w-0">
 
-            <Card className="relative border-border/40 bg-canvas/80 backdrop-blur-2xl rounded-panel overflow-hidden border-2">
+            <Card id="cotizar" className="relative scroll-mt-28 border-border/40 bg-canvas/80 backdrop-blur-2xl rounded-panel overflow-hidden border-2">
               <div className="absolute top-0 left-0 w-full h-2 bg-brand-gradient" />
               <CardHeader className="space-y-4 p-6 pt-8 pb-6 sm:p-10 sm:pb-6">
                 <CardTitle className="text-3xl font-bold font-headline tracking-tight">
                   Cotiza tu proyecto
                 </CardTitle>
                 <CardDescription className="text-base font-medium">
-                  Tres preguntas, menos de un minuto. Te respondemos con una propuesta técnica en menos de 48 horas.
+                  Tres pasos, menos de un minuto. Te responde una persona en menos de 48 horas.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6 pt-0 sm:p-10 sm:pt-0">

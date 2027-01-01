@@ -50,13 +50,15 @@ export async function enviarCorreo(d: {
   html: string;
   /** Copias: en los correos a clientes va hola@teolabs.app, para quedar con el registro. */
   cc?: string[];
+  /** A quien le llega la respuesta. Por defecto, hola@teolabs.app. */
+  responderA?: string;
   adjuntos?: { nombre: string; contenido: Uint8Array; tipo?: string }[];
 }) {
   const { host, port, user, pass } = smtp();
   const transporte = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
   await transporte.sendMail({
     from: `"Teo Labs" <${user}>`,
-    replyTo: 'hola@teolabs.app',
+    replyTo: d.responderA ?? 'hola@teolabs.app',
     to: d.para,
     cc: d.cc?.length ? d.cc : undefined,
     subject: d.asunto,

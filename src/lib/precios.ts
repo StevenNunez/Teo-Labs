@@ -31,20 +31,21 @@ export const neto = (n: number) => `${pesos(n)} + IVA`;
 export const conIva = (n: number) => pesos(n * (1 + IVA));
 
 /**
- * Que trae la mantencion anual. Es la misma definicion de "Mantención anual" en
+ * Que trae la mantencion anual. El dominio NO va: desde el segundo año lo paga
+ * el cliente (regla del 31-12-2026). Es la misma definicion de "Mantención anual" en
  * el catalogo de presupuestos: si cambia una, cambia la otra.
  */
 export const MANTENCION_INCLUYE = [
-  { titulo: 'Dominio y hosting al día', detalle: 'Los renovamos nosotros, para que tu sitio siga en línea.' },
+  { titulo: 'Hosting al día', detalle: 'Lo renovamos nosotros, para que tu sitio siga en línea.' },
   { titulo: 'Actualizaciones de seguridad', detalle: 'Mantenemos al día el código con que funciona tu sitio.' },
   { titulo: 'Respaldos', detalle: 'Guardamos copias para recuperarlo si algo falla.' },
   { titulo: 'Soporte ante fallas', detalle: 'Si algo deja de funcionar, nos escribes y lo revisamos.' },
   { titulo: 'Cambios menores', detalle: 'Un texto, una foto, un precio, un horario o un teléfono.' },
 ];
-export const MANTENCION_NO_INCLUYE = 'No incluye secciones o funciones nuevas ni rediseños: esos se cotizan aparte.';
+export const MANTENCION_NO_INCLUYE = 'No incluye el dominio, que se renueva cada año y lo paga el cliente. Las secciones o funciones nuevas y los rediseños se cotizan aparte.';
 /** La misma lista en una frase, para correos, presupuestos y el agente. */
 export const MANTENCION_CUBRE =
-  'dominio y hosting al día, actualizaciones de seguridad, respaldos, soporte ante fallas y cambios menores de contenido';
+  'hosting al día, actualizaciones de seguridad, respaldos, soporte ante fallas y cambios menores de contenido';
 
 export type Plan = { title: string; precio: number; desde?: boolean; para?: string; features: string[] };
 
@@ -65,7 +66,7 @@ export const PLANES_WEB: Plan[] = [
       'Diseño adaptado a celular',
       'Dominio .cl el primer año',
       '2 correos con el nombre de tu empresa',
-      'Hosting y conexión segura (SSL)',
+      'Hosting y conexión segura (SSL) el primer año',
     ],
   },
   {
@@ -93,8 +94,8 @@ export const PLANES_TIENDA: Plan[] = [
       'Carrito y medios de pago online',
       'Gestión de productos, stock y pedidos',
       'Botón de WhatsApp y formulario de contacto',
-      'Dominio .cl y 5 correos corporativos',
-      'Hosting anual y conexión segura (SSL)',
+      'Dominio .cl el primer año y 5 correos corporativos',
+      'Hosting y conexión segura (SSL) el primer año',
     ],
   },
   {

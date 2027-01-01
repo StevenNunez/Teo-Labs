@@ -12,6 +12,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import CotizarLink from '@/components/ui/cotizar-link';
 import SectionHeading from '@/components/ui/section-heading';
 // three se carga adentro del componente, en su propio chunk: no pesa en la
 // carga inicial de la home.
@@ -141,10 +142,10 @@ export default function AgentsSection() {
               )}
 
               <Button asChild size="lg" className="h-14 px-10 rounded-2xl bg-white text-ink hover:bg-white/90 text-lg font-bold group">
-                <Link href="#contact">
+                <CotizarLink tipo="agente">
                   Cotizar mi agente
                   <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Link>
+                </CotizarLink>
               </Button>
             </div>
           </div>
@@ -177,10 +178,10 @@ export default function AgentsSection() {
               ))}
             </ul>
             <Button asChild variant="outline" size="lg" className="mt-6 h-12 rounded-2xl font-bold group">
-              <Link href="#contact">
+              <CotizarLink tipo="crm">
                 Cotizar mi CRM
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              </CotizarLink>
             </Button>
             <Link href="/servicios/crm-a-medida" className="ml-4 text-sm font-semibold text-primary underline-offset-4 hover:underline">
               Ver el detalle

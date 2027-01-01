@@ -1,5 +1,5 @@
 import { REDES } from '@/lib/redes';
-import { MANTENCION_CUBRE, PRECIOS, neto } from '@/lib/precios';
+import { MANTENCION_CUBRE, MANTENCION_NO_INCLUYE, PRECIOS, neto } from '@/lib/precios';
 import { PROJECTS } from '@/lib/projects';
 import { SERVICIOS } from '@/lib/servicios';
 import { SITE_URL } from '@/lib/site-url';
@@ -32,7 +32,7 @@ ${servicios}
 - Página web básica (una página): desde ${neto(PRECIOS.webBasica)}
 - Página web corporativa (varias páginas): desde ${neto(PRECIOS.webCorporativa)}
 - Tienda online: Básico ${neto(PRECIOS.tiendaBasica)}, Intermedio ${neto(PRECIOS.tiendaIntermedia)}, Full ${neto(PRECIOS.tiendaFull)}
-- Mantención anual de una web o tienda ya publicada: ${neto(PRECIOS.mantencion)} al año. Cubre ${MANTENCION_CUBRE}
+- Mantención anual de una web o tienda ya publicada: ${neto(PRECIOS.mantencion)} al año. Cubre ${MANTENCION_CUBRE}. ${MANTENCION_NO_INCLUYE}
 - Agentes de IA, CRM, ERP y software a medida: se cotizan por escrito antes de empezar
 
 ## Productos propios

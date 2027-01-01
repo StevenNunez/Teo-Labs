@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
+import CotizarLink from '@/components/ui/cotizar-link';
 import Planes from '@/components/ui/planes';
 import { PLANES_WEB, PRECIOS, neto } from '@/lib/precios';
 import { PROJECTS } from '@/lib/projects';
@@ -84,9 +85,9 @@ export default function AntofagastaPage() {
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Button asChild size="lg" className="h-14 rounded-2xl px-10 text-lg font-bold">
-                <Link href="/#contact">
+                <CotizarLink tipo="web">
                   Cotizar proyecto <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
+                </CotizarLink>
               </Button>
               <Button asChild variant="outline" size="lg" className="h-14 rounded-2xl px-10 text-lg font-bold">
                 <a
@@ -146,7 +147,7 @@ export default function AntofagastaPage() {
           <div className="container px-4 md:px-6">
             <h2 className={TITULO}>Elige tu página</h2>
             <p className="mt-4 text-lg text-muted-foreground">Valores netos. Debajo de cada uno, el total con IVA.</p>
-            <Planes planes={PLANES_WEB} className="mt-10" />
+            <Planes planes={PLANES_WEB} tipo="web" className="mt-10" />
           </div>
         </section>
 

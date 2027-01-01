@@ -6,8 +6,8 @@ import LegalPage, { LegalList, type LegalSection } from '@/components/layout/leg
  * Cada afirmacion de esta pagina sale de lo que el sitio hace de verdad, y hay
  * que actualizarla si eso cambia:
  * - Formulario (project-wizard.tsx): nombre, correo, WhatsApp y las respuestas
- *   del wizard. Se guardan en Supabase (tabla `leads`) y se envian por correo
- *   con Web3Forms.
+ *   del wizard. Se guardan en Supabase (tabla `leads`) y se avisan por correo
+ *   a hola@teolabs.app (Zoho), desde /api/solicitud.
  * - Agente demo (agent-demo.tsx -> validate-idea.ts): la pregunta va a Google
  *   Gemini a traves de Genkit. No se guarda en nuestra base.
  * - Analytics (analytics.tsx): GA4 solo carga si el visitante acepta en el
@@ -110,7 +110,7 @@ const sections: LegalSection[] = [
         <LegalList
           items={[
             <><strong className="text-foreground">Supabase:</strong> base de datos donde quedan guardadas las solicitudes del formulario.</>,
-            <><strong className="text-foreground">Web3Forms:</strong> envío por correo de cada solicitud del formulario.</>,
+            <><strong className="text-foreground">Zoho:</strong> nuestro correo, donde nos llega el aviso de cada solicitud.</>,
             <><strong className="text-foreground">Vercel:</strong> servidores donde corre el sitio.</>,
             <><strong className="text-foreground">Google (Gemini):</strong> procesa las preguntas del agente de demostración para generar la respuesta.</>,
             <><strong className="text-foreground">Google Analytics:</strong> solo si aceptas la medición.</>,

@@ -47,7 +47,7 @@ function Ficha({ s }: { s: Solicitud }) {
         <Badge className={`shrink-0 ${ESTILO[s.estado]}`}>{ESTADO_SOLICITUD[s.estado]}</Badge>
       </div>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        {([['Necesita', d.type], ['Presupuesto', d.budget], ['Plazo', d.timeline], ['Llegó desde', d.origen]] as const).map(
+        {([['Necesita', d.type], ['Plan o presupuesto', d.budget], ['Plazo', d.timeline], ['Llegó desde', d.origen]] as const).map(
           ([k, v]) =>
             v && (
               <div key={k}>

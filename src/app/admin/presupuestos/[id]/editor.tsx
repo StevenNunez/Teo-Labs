@@ -78,8 +78,8 @@ const datosDe = (c: ClienteDePresupuesto | null | undefined): DatosCliente => ({
 const FORMA_PAGO_BASE =
   '50 % al aceptar y 50 % en la puesta en marcha, o a los 15 días del anticipo si esta se retrasa por falta de datos del cliente. Por transferencia bancaria.';
 const CONDICIONES_BASE = [
-  'Hosting incluido para el volumen inicial. Si el crecimiento requiere un plan mayor, se informará el costo antes de contratarlo.',
-  `Incluye 30 días de soporte ante fallas desde la puesta en marcha. La mantención anual (${MANTENCION_CUBRE}) es opcional y cuesta ${neto(PRECIOS.mantencion)} al año.`,
+  'Hosting incluido el primer año, para el volumen inicial. Si el crecimiento requiere un plan mayor, se informará el costo antes de contratarlo.',
+  `Incluye 30 días de soporte ante fallas desde la puesta en marcha. La mantención anual (${MANTENCION_CUBRE}) es opcional y cuesta ${neto(PRECIOS.mantencion)} al año. No incluye la renovación del dominio, que paga el cliente.`,
   'Cambios o funciones nuevas que no estén en este detalle se cotizan aparte antes de hacerlos.',
 ].join('\n');
 

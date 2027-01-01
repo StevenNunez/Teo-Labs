@@ -44,7 +44,7 @@ equipo genera con IA el mensaje de avance listo para mandar por WhatsApp.
 | **Una página por servicio** (`/servicios/*`) | Páginas web, tiendas online, agentes de IA, CRM y ERP: para quién sirve, qué incluye, precio, proyectos que lo respaldan y preguntas. |
 | **Página por ciudad** (`/paginas-web-antofagasta`) | Páginas web para empresas de Antofagasta, con un trabajo real de la zona y los dos planes. |
 | **Asesor de IA en vivo** | "Prueba un agente ahora": responde dudas sobre servicios y precios con Gemini, con la misma base de conocimiento que usa el equipo. Es a la vez atención y demostración del producto. |
-| **Cotizador** | Asistente de tres pasos (tipo de proyecto, presupuesto y plazo, datos de contacto) con validación en cada paso. La solicitud queda guardada en Supabase y llega por correo. |
+| **Cotizador** | Asistente de tres pasos (qué necesitas, plan con precio o presupuesto y plazo, datos de contacto). Desde "Cotizar" en un plan parte con ese plan elegido. La solicitud queda guardada en Supabase y llega por correo; si el envío falla, se puede mandar lo mismo por WhatsApp. |
 | **Portafolio** (`/portafolio-web`) | Productos propios y sitios de clientes, con captura y enlace; si algo está en marcha blanca o por abrir, lo dice. |
 | **Demos** (`/demo/*`) | Maquetas navegables por rubro: boutique, clínica, fitness, inmobiliaria, estudio jurídico y logística. Fuera del buscador (`noindex`). |
 | **Legales** | Política de privacidad y términos de uso escritos para la ley chilena, con resumen en lenguaje simple. |
@@ -102,9 +102,9 @@ el presupuesto ya no se puede cambiar. Uno vencido no se acepta. Sin el enlace, 
                      revisa el largo y el freno por IP, y Gemini responde con los
                      precios publicados, nunca inventados.
         │
-  Cotizador     ──►  elige tipo, presupuesto y plazo. La solicitud se guarda en
-                     `leads` (la clave pública solo puede insertar, nunca leer)
-                     y llega por correo al equipo.
+  Cotizador     ──►  elige tipo, plan y plazo. El servidor revisa los datos, los
+                     guarda en `leads` (con freno por IP y sin repetirlos)
+                     y avisa por correo al equipo.
         │
   Presupuesto   ──►  la solicitud se convierte en cliente y se le envía su
                      presupuesto con un enlace privado para aceptarlo.
@@ -153,7 +153,7 @@ correo. Un deploy nuevo no se confunde con un error: la pantalla se recarga sola
 | IA | Genkit con Gemini (asesor de la portada y reportes de avance) |
 | Base de datos | PostgreSQL en Supabase, RLS en todas las tablas, funciones SQL para errores y frenos |
 | Formularios | React Hook Form + Zod, en el navegador y otra vez en el servidor |
-| Correo | Web3Forms (solicitudes de cotización) y SMTP de Zoho (presupuestos, avisos a clientes y errores) |
+| Correo | SMTP de Zoho (solicitudes de cotización, presupuestos, avisos a clientes y errores) |
 | Documentos | PDF del presupuesto armado en el servidor con pdf-lib |
 | Tareas programadas | Vercel Schedules (avisos diarios de vencimiento) |
 | Medición | Google Analytics 4 con consentimiento |

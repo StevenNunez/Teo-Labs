@@ -1,4 +1,5 @@
 import { MANTENCION_CUBRE, PRECIOS, conIva, neto } from '@/lib/precios';
+import type { TipoCotizacion } from '@/lib/cotizacion';
 import { CIUDADES } from '@/lib/site-url';
 
 /**
@@ -10,6 +11,8 @@ import { CIUDADES } from '@/lib/site-url';
  */
 export type Servicio = {
   slug: string;
+  /** Con que parte contestado el formulario al apretar "Cotizar". */
+  cotiza: TipoCotizacion;
   nombre: string;
   /** <title>, sin la marca (la agrega el layout). */
   titulo: string;
@@ -30,7 +33,7 @@ export type Servicio = {
 
 const MANTENCION = {
   q: '¿Qué pasa después de la entrega?',
-  a: `Seguimos contigo con la mantención anual: ${neto(PRECIOS.mantencion)} al año (${conIva(PRECIOS.mantencion)} en total). Cubre ${MANTENCION_CUBRE}.`,
+  a: `Seguimos contigo con la mantención anual: ${neto(PRECIOS.mantencion)} al año (${conIva(PRECIOS.mantencion)} en total). Cubre ${MANTENCION_CUBRE}. El dominio va incluido el primer año y después lo pagas tú.`,
 };
 // En un sistema a medida no corre el precio de lista de un sitio.
 const MANTENCION_SISTEMA = {
@@ -45,11 +48,12 @@ const COTIZA = {
 export const SERVICIOS: Servicio[] = [
   {
     slug: 'paginas-web',
+    cotiza: 'web',
     nombre: 'Páginas web',
     titulo: `Páginas web para pymes en Chile desde ${neto(PRECIOS.webBasica)}`,
-    descripcion: `Página web básica desde ${neto(PRECIOS.webBasica)} y corporativa desde ${neto(PRECIOS.webCorporativa)}, con dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular.`,
+    descripcion: `Página web básica desde ${neto(PRECIOS.webBasica)} y corporativa desde ${neto(PRECIOS.webCorporativa)}, con dominio .cl y hosting el primer año, 2 correos corporativos y diseño adaptado a celular.`,
     h1: 'Tu empresa en internet, con todo resuelto',
-    lead: 'Una página clara, rápida y con tu marca, para que quien te busca entienda qué haces y te escriba. Dominio, correos y hosting van incluidos en los dos planes.',
+    lead: 'Una página clara, rápida y con tu marca, para que quien te busca entienda qué haces y te escriba. Correos, y dominio y hosting del primer año, van incluidos en los dos planes.',
     sirveSi: [
       'Te buscan en Google y no apareces, o aparece algo antiguo.',
       'Mandas cotizaciones desde un correo gratuito y quieres uno con tu marca.',
@@ -58,7 +62,7 @@ export const SERVICIOS: Servicio[] = [
     incluye: [
       { titulo: 'Dominio .cl', detalle: 'Incluido el primer año.' },
       { titulo: '2 correos corporativos', detalle: 'Con el nombre de tu empresa.' },
-      { titulo: 'Hosting', detalle: 'La publicamos nosotros, con conexión segura.' },
+      { titulo: 'Hosting', detalle: 'Incluido el primer año, con conexión segura.' },
       { titulo: 'Diseño adaptado a celular', detalle: 'Se ve bien en cualquier pantalla.' },
       { titulo: 'WhatsApp y formulario', detalle: 'Quien te visita te escribe con un toque.' },
       { titulo: 'SEO base', detalle: 'La dejamos lista para que Google la lea.' },
@@ -88,6 +92,7 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     slug: 'tiendas-online',
+    cotiza: 'tienda',
     nombre: 'Tiendas online',
     titulo: `Tiendas online en Chile desde ${neto(PRECIOS.tiendaBasica)}`,
     descripcion: `Tienda online con carrito, pagos y panel de administración desde ${neto(PRECIOS.tiendaBasica)}. Tres planes, con todo lo que incluye cada uno.`,
@@ -103,7 +108,7 @@ export const SERVICIOS: Servicio[] = [
       { titulo: 'Carrito y pagos online', detalle: 'El cliente elige y paga sin tener que escribirte.' },
       { titulo: 'Panel de administración', detalle: 'Productos, precios y pedidos en un solo lugar.' },
       { titulo: 'Gestión de productos y stock', detalle: 'La gestión avanzada de stock parte en el plan Intermedio.' },
-      { titulo: 'Dominio, correos y hosting', detalle: 'Dominio .cl, 5 correos corporativos y hosting anual.' },
+      { titulo: 'Dominio, correos y hosting', detalle: 'Dominio .cl y hosting el primer año, y 5 correos corporativos.' },
     ],
     planes: 'tienda',
     proyectos: ['fruto', 'hungry-ape'],
@@ -121,6 +126,7 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     slug: 'agentes-de-ia',
+    cotiza: 'agente',
     nombre: 'Agentes de IA',
     titulo: 'Agentes de IA para WhatsApp y web en Chile',
     descripcion:
@@ -153,6 +159,7 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     slug: 'crm-a-medida',
+    cotiza: 'crm',
     nombre: 'CRM a medida',
     titulo: 'CRM a medida para pymes en Chile',
     descripcion:
@@ -182,6 +189,7 @@ export const SERVICIOS: Servicio[] = [
   },
   {
     slug: 'erp-y-sistemas',
+    cotiza: 'erp',
     nombre: 'ERP y sistemas a medida',
     titulo: 'ERP y software a medida para empresas en Chile',
     descripcion:

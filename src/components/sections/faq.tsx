@@ -19,7 +19,7 @@ import { CIUDADES } from '@/lib/site-url';
 const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] = [
   {
     q: '¿Cuánto cuesta una página web?',
-    a: `La página básica parte en ${neto(PRECIOS.webBasica)} (${conIva(PRECIOS.webBasica)} en total) y la corporativa, con varias páginas, en ${neto(PRECIOS.webCorporativa)} (${conIva(PRECIOS.webCorporativa)} en total). Las dos incluyen dominio .cl el primer año, 2 correos corporativos, hosting y diseño adaptado a celular. Las tiendas online cuestan ${neto(PRECIOS.tiendaBasica)} (Básico), ${neto(PRECIOS.tiendaIntermedia)} (Intermedio) y ${neto(PRECIOS.tiendaFull)} (Full).`,
+    a: `La página básica parte en ${neto(PRECIOS.webBasica)} (${conIva(PRECIOS.webBasica)} en total) y la corporativa, con varias páginas, en ${neto(PRECIOS.webCorporativa)} (${conIva(PRECIOS.webCorporativa)} en total). Las dos incluyen dominio .cl y hosting el primer año, 2 correos corporativos y diseño adaptado a celular. Las tiendas online cuestan ${neto(PRECIOS.tiendaBasica)} (Básico), ${neto(PRECIOS.tiendaIntermedia)} (Intermedio) y ${neto(PRECIOS.tiendaFull)} (Full).`,
     link: { href: '/servicios/tiendas-online#planes', label: 'Ver qué incluye cada plan de tienda' },
   },
   {
@@ -37,7 +37,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   },
   {
     q: '¿Qué pasa después de que me entregan el proyecto?',
-    a: `Seguimos contigo. Para páginas y tiendas hay una mantención anual de ${neto(PRECIOS.mantencion)} (${conIva(PRECIOS.mantencion)} en total), que cubre ${MANTENCION_CUBRE}. En los sistemas a medida, la mantención y el soporte quedan definidos en la propuesta.`,
+    a: `Seguimos contigo. Para páginas y tiendas hay una mantención anual de ${neto(PRECIOS.mantencion)} (${conIva(PRECIOS.mantencion)} en total), que cubre ${MANTENCION_CUBRE}. El dominio va incluido el primer año y después lo paga el cliente. En los sistemas a medida, la mantención y el soporte quedan definidos en la propuesta.`,
     link: { href: '/servicios/paginas-web#mantencion', label: 'Ver qué incluye la mantención' },
   },
   {

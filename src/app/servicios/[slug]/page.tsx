@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
+import CotizarLink from '@/components/ui/cotizar-link';
 import Mantencion from '@/components/ui/mantencion';
 import Planes from '@/components/ui/planes';
 import ProjectLogo from '@/components/ui/project-logo';
@@ -115,9 +116,9 @@ export default async function ServicioPage({ params }: Props) {
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Button asChild size="lg" className="h-14 rounded-2xl px-10 text-lg font-bold">
-                <Link href="/#contact">
+                <CotizarLink tipo={s.cotiza}>
                   Cotizar proyecto <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
+                </CotizarLink>
               </Button>
               <Button asChild variant="outline" size="lg" className="h-14 rounded-2xl px-10 text-lg font-bold">
                 <a
@@ -164,7 +165,7 @@ export default async function ServicioPage({ params }: Props) {
             <div className="container px-4 md:px-6">
               <h2 className={TITULO}>{s.planes === 'web' ? 'Elige tu página' : 'Los tres planes'}</h2>
               <p className="mt-4 text-lg text-muted-foreground">Valores netos. Debajo de cada uno, el total con IVA.</p>
-              <Planes planes={planes} className="mt-10" />
+              <Planes planes={planes} tipo={s.planes!} className="mt-10" />
             </div>
           </section>
         )}

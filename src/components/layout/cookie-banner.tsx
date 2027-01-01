@@ -9,6 +9,7 @@ import { CONSENT_EVENT, CONSENT_KEY, esPaginaPrivada } from '@/components/layout
 
 export default function CookieBanner() {
   const [isVisible, setIsVisible] = useState(false);
+  const [sobreFormulario, setSobreFormulario] = useState(false);
   const privada = esPaginaPrivada(usePathname());
 
   /**
@@ -40,6 +41,25 @@ export default function CookieBanner() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  /**
+   * Se aparta mientras "Cotiza tu proyecto" esta a la vista: caia justo sobre
+   * los botones Siguiente y Enviar. Vuelve al salir de ahi, si sigue sin respuesta.
+   */
+  useEffect(() => {
+    if (!isVisible) return;
+    const mirar = () => {
+      const r = document.getElementById('cotizar')?.getBoundingClientRect();
+      setSobreFormulario(!!r && r.top < window.innerHeight && r.bottom > window.innerHeight * 0.4);
+    };
+    mirar();
+    window.addEventListener('scroll', mirar, { passive: true });
+    window.addEventListener('resize', mirar);
+    return () => {
+      window.removeEventListener('scroll', mirar);
+      window.removeEventListener('resize', mirar);
+    };
+  }, [isVisible]);
+
   // Analytics escucha este evento: sin el, la decision recien tendria efecto
   // en la siguiente carga de pagina.
   const saveConsent = (value: 'true' | 'dismissed') => {
@@ -57,7 +77,7 @@ export default function CookieBanner() {
   // Se guarda como "dismissed", que NO habilita analytics.
   const handleDismiss = () => saveConsent('dismissed');
 
-  if (!isVisible || privada) return null;
+  if (!isVisible || sobreFormulario || privada) return null;
 
   return (
     <div className={cn(

@@ -61,7 +61,7 @@ export default function ListaCatalogo({ funciones }: { funciones: FuncionCatalog
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-lg font-headline">{categoria}</CardTitle>
             <span className="text-xs text-muted-foreground">
-              {fs.length} función{fs.length === 1 ? '' : 'es'}
+              {fs.length} {fs.length === 1 ? 'función' : 'funciones'}
             </span>
           </CardHeader>
           <CardContent className="divide-y">

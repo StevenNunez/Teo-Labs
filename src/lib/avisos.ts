@@ -70,7 +70,7 @@ export function borradorDeAviso(tipo: TipoManual, p: ProyectoParaAviso) {
           : `vence el ${fechaCorta(hasta)}`;
       return {
         asunto: `Tu mantención de ${p.name} ${vence}`,
-        mensaje: `${saludo(p)}\n\nLa mantención anual de "${p.name}" ${vence}. La mantención cubre ${MANTENCION_CUBRE}, para que tu sitio siga funcionando sin sorpresas.\n\nResponde este mensaje y te enviamos los datos para renovarla.`,
+        mensaje: `${saludo(p)}\n\nLa mantención anual de "${p.name}" ${vence}. La mantención cubre ${MANTENCION_CUBRE}, para que tu sitio siga funcionando sin sorpresas. La renovación del dominio se paga aparte.\n\nResponde este mensaje y te enviamos los datos para renovarla.`,
       };
     }
     case 'avance':
@@ -213,7 +213,7 @@ export async function revisarVencimientos({ enviar }: { enviar: boolean }): Prom
     const cuando =
       dias < 0 ? 'ya venció' : dias === 0 ? 'vence hoy' : dias === 1 ? 'vence mañana' : `vence en ${dias} días`;
     const asunto = `Tu mantención de ${fila.name} ${cuando}`;
-    const mensaje = `${saludo(fila)}\n\nTe avisamos que la mantención anual de "${fila.name}" ${cuando}, el ${fechaCorta(fila.maintenance_until)}.\n\nLa mantención cubre ${MANTENCION_CUBRE}. Responde este correo y te enviamos los datos para renovarla.`;
+    const mensaje = `${saludo(fila)}\n\nTe avisamos que la mantención anual de "${fila.name}" ${cuando}, el ${fechaCorta(fila.maintenance_until)}.\n\nLa mantención cubre ${MANTENCION_CUBRE}. La renovación del dominio se paga aparte. Responde este correo y te enviamos los datos para renovarla.`;
     const { html, texto } = correoTeoLabs({
       previa: asunto,
       etiqueta: 'Aviso de vencimiento',

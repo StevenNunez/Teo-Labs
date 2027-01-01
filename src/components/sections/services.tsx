@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import Mantencion from '@/components/ui/mantencion';
+import CotizarLink from '@/components/ui/cotizar-link';
 import SectionHeading from '@/components/ui/section-heading';
 import { DEFAULT_STEPS } from '@/lib/admin-types';
 import { PLANES_TIENDA, PLANES_WEB, PRECIOS, conIva, neto, pesos } from '@/lib/precios';
@@ -224,10 +225,10 @@ export default function ServicesSection() {
                     'w-full h-14 rounded-2xl text-lg font-bold transition-all group/btn',
                     service.highlight ? 'bg-primary text-white' : 'bg-muted text-foreground hover:bg-primary hover:text-white'
                   )}>
-                    <Link href="#contact">
+                    <CotizarLink tipo={service.id === 'ecommerce' ? 'tienda' : 'web'} plan={service.id === 'ecommerce' ? undefined : service.title}>
                       Cotizar proyecto
                       <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover/btn:translate-x-1" />
-                    </Link>
+                    </CotizarLink>
                   </Button>
                 </div>
               </Card>
